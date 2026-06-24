@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Portal — Life Insurance Provider</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --primary: #1e3a5f;
+    --primary-dark: #132540;
+    --primary-light: #e8f0fc;
+    --accent: #c8963a;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--primary);
+    padding: 0 64px;
+    height: 64px;
+    display: flex; align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); display: flex; align-items: center;
+    justify-content: center; font-size: 22px;
+  }
+  .brand-name { font-size: 18px; font-weight: 700; color: #fff; }
+  .brand-tagline { font-size: 12px; color: rgba(255,255,255,.6); margin-top: 1px; }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+  }
+
+  .portal-heading {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .portal-eyebrow {
+    display: inline-block;
+    background: var(--primary-light); color: var(--primary);
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .portal-heading h1 {
+    font-size: 32px; font-weight: 800; color: var(--primary); margin-bottom: 10px;
+  }
+  .portal-heading p {
+    font-size: 15px; color: var(--muted); max-width: 480px; line-height: 1.65;
+  }
+
+  .portal-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 860px;
+    width: 100%;
+  }
+
+  .portal-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .portal-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 12px 32px rgba(30,58,95,.12);
+    transform: translateY(-3px);
+  }
+  .portal-card.admin:hover { border-color: var(--accent); }
+
+  .card-icon {
+    width: 60px; height: 60px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+  }
+  .portal-card.insurance .card-icon { background: var(--primary-light); }
+  .portal-card.admin .card-icon { background: #fff8e1; }
+
+  .card-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 2px;
+  }
+  .portal-card.insurance .card-label { color: var(--primary); }
+  .portal-card.admin .card-label { color: var(--accent); }
+
+  .card-title {
+    font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 8px;
+  }
+  .card-desc {
+    font-size: 13px; color: var(--muted); line-height: 1.65;
+  }
+
+  .card-arrow {
+    margin-top: auto;
+    padding-top: 20px;
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+    transition: gap .2s;
+  }
+  .portal-card.insurance .card-arrow { color: var(--primary); }
+  .portal-card.admin .card-arrow { color: var(--accent); }
+  .portal-card:hover .card-arrow { gap: 10px; }
+
+  footer {
+    background: var(--primary-dark);
+    padding: 20px 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-brand { font-size: 12px; color: rgba(255,255,255,.4); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">🛡️</div>
+    <div>
+      <div class="brand-name" id="company-name">Life Insurance Provider</div>
+      <div class="brand-tagline">Protecting Families Since 1985</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="portal-heading">
+    <span class="portal-eyebrow">Demo Portal</span>
+    <h1>Select a View</h1>
+    <p>Choose whether to access the Insurance Company portal or the Admin configuration panel.</p>
+  </div>
+
+  <div class="portal-cards">
+
+    <a href="/home.html" class="portal-card insurance">
+      <div class="card-icon">🏠</div>
+      <div>
+        <div class="card-label">Customer Facing</div>
+        <div class="card-title">Insurance Company Landing Page</div>
+        <div class="card-desc">Browse insurance plans, get a personalised quotation, log in to manage your account and review your consents.</div>
+      </div>
+      <div class="card-arrow">Go to Landing Page →</div>
+    </a>
+
+    <a href="/setup/" class="portal-card admin">
+      <div class="card-icon">⚙️</div>
+      <div>
+        <div class="card-label">Internal / Admin</div>
+        <div class="card-title">Insurance Company Admin Portal</div>
+        <div class="card-desc">One-time setup to register consent elements and purposes in the Consent Manager before the customer portal is used.</div>
+      </div>
+      <div class="card-arrow">Go to Admin Portal →</div>
+    </a>
+
+  </div>
+</main>
+
+<footer>
+  <span class="footer-brand" id="footer-company">Life Insurance Provider &copy; 2025</span>
+</footer>
+
+<script>
+  fetch('/api/config').then(function(r) { return r.json(); }).then(function(cfg) {
+    var name = cfg.companyName || 'Life Insurance Provider';
+    document.getElementById('company-name').textContent = name;
+    document.getElementById('footer-company').textContent = name + ' © 2025';
+    document.title = 'Demo Portal — ' + name;
+  }).catch(function() {});
+</script>
+</body>
+</html>
