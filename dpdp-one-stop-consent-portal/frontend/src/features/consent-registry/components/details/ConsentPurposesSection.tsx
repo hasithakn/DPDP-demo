@@ -39,6 +39,7 @@ import {
 import { CheckCircle, ChevronRight, XCircle } from '@wso2/oxygen-ui-icons-react'
 import { useTranslation } from 'react-i18next'
 import type { ConsentPurposeItem } from '../../../../types/consent'
+import { getPurposeDisplayName, getElementDisplayName } from '../../../../utils/purposeDisplayNames'
 
 interface ConsentPurposesSectionProps {
   purposes: ConsentPurposeItem[]
@@ -112,7 +113,7 @@ function ConsentPurposesSection({ purposes }: ConsentPurposesSectionProps): Reac
                     }}
                   />
                   <Typography variant="body2" fontWeight={600}>
-                    {purpose.name}
+                    {getPurposeDisplayName(purpose.name)}
                   </Typography>
                 </Stack>
               </AccordionSummary>
@@ -173,7 +174,7 @@ function ConsentPurposesSection({ purposes }: ConsentPurposesSectionProps): Reac
                                   verticalAlign: 'bottom',
                                 }}
                               >
-                                {truncateElementName(element.name, ELEMENT_NAME_MAX_DISPLAY_LENGTH)}
+                                {truncateElementName(getElementDisplayName(element.name), ELEMENT_NAME_MAX_DISPLAY_LENGTH)}
                               </Box>
                             </Tooltip>
                           </TableCell>

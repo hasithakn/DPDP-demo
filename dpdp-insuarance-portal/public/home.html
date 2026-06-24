@@ -321,11 +321,6 @@
     <div class="modal-title">Create your account</div>
     <div class="modal-sub">Set up your account to get a quote and manage your consents.</div>
     <div class="modal-field">
-      <label>Full Name</label>
-      <input type="text" id="signup-name" placeholder="Jane Smith" autocomplete="name">
-      <div class="modal-error" id="signup-name-err">Please enter your name.</div>
-    </div>
-    <div class="modal-field">
       <label>Email Address</label>
       <input type="email" id="signup-email" placeholder="jane@example.com" autocomplete="email">
       <div class="modal-error" id="signup-email-err">Please enter a valid email address.</div>
@@ -393,17 +388,16 @@
   }
 
   function doSignup() {
-    var name     = document.getElementById('signup-name').value.trim();
+    var name     = '';
     var email    = document.getElementById('signup-email').value.trim();
     var password = document.getElementById('signup-password').value;
     clearModalErrors('signup');
     var ok = true;
-    if (!name) { showFieldError('signup-name', 'signup-name-err'); ok = false; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError('signup-email', 'signup-email-err'); ok = false; }
     if (password.length < 6) { showFieldError('signup-password', 'signup-password-err'); ok = false; }
     if (!ok) return;
     sessionStorage.setItem('user_email', email);
-    sessionStorage.setItem('user_name', name);
+    sessionStorage.setItem('user_name', name || email.split('@')[0]);
     window.location.href = '/account.html';
   }
 

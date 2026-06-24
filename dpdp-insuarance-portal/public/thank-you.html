@@ -206,6 +206,9 @@
   .json-num  { color: #b5cea8; }
   .json-bool { color: #569cd6; }
   .json-null { color: #808080; }
+  .m-get { background: #1a4731; color: #4ade80; }
+  .api-chevron { font-size: 9px; color: #64748b; flex-shrink: 0; margin-left: auto; padding-left: 6px; }
+  .api-entry-head:hover { background: rgba(255,255,255,.07); }
 </style>
 </head>
 <body>
@@ -326,21 +329,22 @@
     return ref;
   }
 
+  var applicantName = sessionStorage.getItem('quotation_name')      || 'Applicant';
+  var email         = sessionStorage.getItem('quotation_email')     || '';
+  var isMinor       = sessionStorage.getItem('quotation_is_minor')  === 'yes';
+
   fetch('/api/config').then(function(r) { return r.json(); }).then(function(cfg) {
     var name = cfg.companyName || 'Life Insurance Provider';
     document.getElementById('company-name').textContent = name;
     document.getElementById('footer-company').textContent = name + ' © 2025';
     document.title = 'Quotation Received — ' + name;
   }).catch(function() {});
-
-  var applicantName = sessionStorage.getItem('quotation_name')      || 'Applicant';
-  var email         = sessionStorage.getItem('quotation_email')     || '—';
   var consentId     = sessionStorage.getItem('quotation_consent_id')|| '';
   var marketing     = sessionStorage.getItem('quotation_marketing') === 'yes';
 
   document.getElementById('applicant-name').textContent = applicantName.split(' ')[0];
   document.getElementById('ref-name').textContent       = applicantName;
-  document.getElementById('ref-email').textContent      = email;
+  document.getElementById('ref-email').textContent      = email || '—';
   document.getElementById('ref-quote').textContent      = generateQuoteRef();
 
   if (consentId) {
@@ -353,11 +357,18 @@
     document.getElementById('marketing-row').style.display = 'flex';
   }
 
+  if (isMinor) {
+    document.querySelector('.success-banner h1').textContent = 'Guardian Approval Requested!';
+    document.querySelector('.success-banner p').textContent =
+      'A delegated consent has been created. An approval request has been sent to the guardian\'s email. The quotation will be processed once the guardian approves.';
+  }
+
   // Clear session data after reading
   sessionStorage.removeItem('quotation_name');
   sessionStorage.removeItem('quotation_email');
   sessionStorage.removeItem('quotation_consent_id');
   sessionStorage.removeItem('quotation_marketing');
+  sessionStorage.removeItem('quotation_is_minor');
 
   // ── API Viewer ────────────────────────────────────────────────────────────────
 
@@ -375,23 +386,32 @@
     }
     body.innerHTML = logs.map(function(log) {
       var m = (log.method || 'POST').toUpperCase();
-      var mClass = { POST: 'm-post', PUT: 'm-put', DELETE: 'm-delete' }[m] || 'm-post';
+      var mClass = { POST: 'm-post', PUT: 'm-put', DELETE: 'm-delete', GET: 'm-get' }[m] || 'm-post';
       var sOk = log.status >= 200 && log.status < 300;
       var shortUrl = (log.url || '').replace(/https?:\/\/[^/]+/, '');
+      var bodyHtml =
+        (log.reqBody
+          ? '<div class="api-block-label">Request Body</div><div class="api-code">' + syntaxHighlight(log.reqBody) + '</div>'
+          : '') +
+        '<div class="api-block-label">Response (' + log.status + ')</div><div class="api-code">' + syntaxHighlight(log.resBody) + '</div>';
       return '<div class="api-entry">' +
-        '<div class="api-entry-head">' +
+        '<div class="api-entry-head" onclick="toggleApiEntry(this)" style="cursor:pointer;">' +
         '<span class="api-method ' + mClass + '">' + m + '</span>' +
         '<span class="api-url" title="' + escHtml(log.url || '') + '">' + escHtml(shortUrl) + '</span>' +
         '<span class="api-status ' + (sOk ? 's-ok' : 's-err') + '">' + log.status + '</span>' +
+        '<span class="api-chevron">▶</span>' +
         '</div>' +
-        '<div class="api-entry-body">' +
-        (log.reqBody
-          ? '<div class="api-block-label">Request Body</div><div class="api-code">' + syntaxHighlight(log.reqBody) + '</div>'
-          : '<div class="api-block-label">Request Body</div><div class="api-code" style="color:#4a5568;font-style:italic">No body</div>') +
-        '<div class="api-block-label">Response (' + log.status + ')</div><div class="api-code">' + syntaxHighlight(log.resBody) + '</div>' +
-        '</div>' +
+        '<div class="api-entry-body" style="display:none;">' + bodyHtml + '</div>' +
         '</div>';
-    }).join('<div class="api-entry-sep"></div>');
+    }).join('');
+  }
+
+  function toggleApiEntry(head) {
+    var body = head.nextElementSibling;
+    var chevron = head.querySelector('.api-chevron');
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : 'block';
+    if (chevron) chevron.textContent = open ? '▶' : '▼';
   }
 
   function escHtml(str) {
@@ -412,7 +432,7 @@
 
   // Load logs from the quotation submission and auto-open if there's something to show
   fetch('/api/logs').then(function(r) { return r.json(); }).then(function(logs) {
-    var filtered = logs.filter(function(l) { return (l.method || '').toUpperCase() !== 'GET'; });
+    var filtered = logs.filter(function(l) { return (l.url || '').indexOf('/api/v1/') >= 0; });
     document.getElementById('api-count').textContent = filtered.length;
     if (filtered.length > 0) {
       renderApiLogs(filtered);

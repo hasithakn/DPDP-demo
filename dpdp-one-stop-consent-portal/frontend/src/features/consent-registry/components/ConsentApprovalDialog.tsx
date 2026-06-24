@@ -16,8 +16,8 @@
  * under the License.
  */
 
-import { useState } from 'react'
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -27,59 +27,42 @@ import {
   DialogTitle,
   Divider,
   Stack,
-  Switch,
   Typography,
 } from '@wso2/oxygen-ui'
 import { useTranslation } from 'react-i18next'
-import type { ConsentApprovalSelection, ConsentPurposeItem } from '../../../types/consent'
+import type { ConsentApprovalSelection, ConsentAuthorizationResource, ConsentPurposeItem } from '../../../types/consent'
+import { getPurposeDisplayName, getElementDisplayName } from '../../../utils/purposeDisplayNames'
 
 interface ConsentApprovalDialogProps {
   open: boolean
   consentId: string
   purposes: ConsentPurposeItem[]
+  authorizations?: ConsentAuthorizationResource[]
   loading: boolean
   onClose: () => void
   onConfirm: (selectedOptionalElements: ConsentApprovalSelection[]) => void
-}
-
-function elementKey(purposeName: string, elementName: string): string {
-  return `${purposeName}::${elementName}`
 }
 
 function ConsentApprovalDialog({
   open,
   consentId,
   purposes,
+  authorizations,
   loading,
   onClose,
   onConfirm,
 }: ConsentApprovalDialogProps): React.JSX.Element {
   const { t } = useTranslation('common')
 
-  // Track toggle state for optional elements: key → boolean
-  const [selected, setSelected] = useState<Record<string, boolean>>(() => {
-    const init: Record<string, boolean> = {}
-    purposes.forEach((purpose) => {
-      purpose.elements.forEach((el) => {
-        if (!el.isMandatory) {
-          init[elementKey(purpose.name, el.name)] = el.isUserApproved
-        }
-      })
-    })
-    return init
-  })
-
-  const toggle = (key: string): void => {
-    setSelected((prev) => ({ ...prev, [key]: !prev[key] }))
-  }
+  const delegateSubject = authorizations?.find((a) => a.type === 'delegate_subject')
+  const childEmail = delegateSubject?.userId
 
   const handleConfirm = (): void => {
+    // Approve all elements — no per-element selection
     const selections: ConsentApprovalSelection[] = []
     purposes.forEach((purpose) => {
       purpose.elements.forEach((el) => {
-        if (!el.isMandatory && selected[elementKey(purpose.name, el.name)]) {
-          selections.push({ purposeName: purpose.name, elementName: el.name })
-        }
+        selections.push({ purposeName: purpose.name, elementName: el.name })
       })
     })
     onConfirm(selections)
@@ -105,7 +88,7 @@ function ConsentApprovalDialog({
             {t('consentRegistry.modals.approval.title', 'Review & Approve Consent')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {t('consentRegistry.modals.approval.subtitle', 'Please review the consent elements before approval.')}
+            Approving this consent means you agree to share all listed data elements for the stated purposes.
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 300 }}>
             {t('consentRegistry.modals.consentId', 'Consent ID')}: {consentId}
@@ -114,6 +97,19 @@ function ConsentApprovalDialog({
       </DialogTitle>
 
       <DialogContent sx={{ px: 3, py: 3 }}>
+        {/* Guardian approval banner */}
+        {childEmail && (
+          <Alert severity="info" sx={{ mb: 3 }}>
+            <Typography variant="body2" fontWeight={600} sx={{ mb: 0.5 }}>
+              You are approving as a guardian for: <strong>{childEmail}</strong>
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              This consent was submitted by <strong>{childEmail}</strong> who has designated you as their
+              parent/guardian. Approving will activate this consent on their behalf.
+            </Typography>
+          </Alert>
+        )}
+
         {loading ? (
           <Typography variant="body2" color="text.secondary">
             {t('consentRegistry.modals.approval.loading', 'Loading consent details...')}
@@ -124,7 +120,6 @@ function ConsentApprovalDialog({
           <Stack spacing={3}>
             {purposes.map((purpose, pidx) => (
               <Box key={purpose.name}>
-                {/* Purpose header */}
                 <Typography
                   variant="caption"
                   sx={{
@@ -136,62 +131,38 @@ function ConsentApprovalDialog({
                     textTransform: 'uppercase',
                   }}
                 >
-                  {purpose.name}
+                  {getPurposeDisplayName(purpose.name)}
                 </Typography>
 
                 <Stack spacing={1}>
-                  {purpose.elements.map((el) => {
-                    const key = elementKey(purpose.name, el.name)
-                    const isMandatory = Boolean(el.isMandatory)
-                    const isChecked = isMandatory || (selected[key] ?? el.isUserApproved)
-
-                    return (
-                      <Stack
-                        key={key}
-                        direction="row"
-                        alignItems="center"
-                        justifyContent="space-between"
-                        sx={{
-                          p: 1.5,
-                          borderRadius: 1,
-                          border: 1,
-                          borderColor: isChecked ? 'primary.main' : 'divider',
-                          bgcolor: 'background.paper',
-                          gap: 1.5,
-                        }}
-                      >
-                        <Box sx={{ flex: 1 }}>
-                          <Typography variant="body2" fontWeight={600}>
-                            {el.name}
+                  {purpose.elements.map((el) => (
+                    <Stack
+                      key={el.name}
+                      direction="row"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      sx={{
+                        p: 1.5,
+                        borderRadius: 1,
+                        border: 1,
+                        borderColor: 'primary.main',
+                        bgcolor: 'background.paper',
+                        gap: 1.5,
+                      }}
+                    >
+                      <Box sx={{ flex: 1 }}>
+                        <Typography variant="body2" fontWeight={600}>
+                          {getElementDisplayName(el.name)}
+                        </Typography>
+                        {el.description && (
+                          <Typography variant="caption" color="text.secondary">
+                            {el.description}
                           </Typography>
-                          {el.description && (
-                            <Typography variant="caption" color="text.secondary">
-                              {el.description}
-                            </Typography>
-                          )}
-                        </Box>
-
-                        {isMandatory ? (
-                          <Chip
-                            size="small"
-                            color="error"
-                            variant="outlined"
-                            label={t('consentRegistry.modals.approval.required', 'Required')}
-                          />
-                        ) : (
-                          <Switch
-                            checked={selected[key] ?? el.isUserApproved}
-                            onChange={() => toggle(key)}
-                            slotProps={{
-                              input: {
-                                'aria-label': `Toggle permission for ${el.name} in ${purpose.name}`,
-                              },
-                            }}
-                          />
                         )}
-                      </Stack>
-                    )
-                  })}
+                      </Box>
+                      <Chip size="small" color="success" variant="outlined" label="Will be approved" />
+                    </Stack>
+                  ))}
                 </Stack>
 
                 {pidx < purposes.length - 1 && <Divider sx={{ mt: 2 }} />}

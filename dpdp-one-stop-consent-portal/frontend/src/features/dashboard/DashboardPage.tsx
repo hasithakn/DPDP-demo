@@ -32,8 +32,8 @@ import HeaderBreadcrumbs from '../../components/layout/main-layout/HeaderBreadcr
 import {
   useConsentListQuery,
 } from '../consent-registry/hooks/useConsentQueries'
-
-const MOCK_PENDING_GRIEVANCES = 2
+import { useQuery } from '@tanstack/react-query'
+import { portalRequest } from '../../utils/portalApiClient'
 
 function StatCard({
   label,
@@ -71,6 +71,12 @@ function DashboardPage(): React.JSX.Element {
   const allQuery = useConsentListQuery({ status: 'All', startDate: '', endDate: '', consentType: '', userId: '' }, 0, 1)
   const activeQuery = useConsentListQuery({ status: 'Active', startDate: '', endDate: '', consentType: '', userId: '' }, 0, 1)
   const revokedQuery = useConsentListQuery({ status: 'Revoked', startDate: '', endDate: '', consentType: '', userId: '' }, 0, 1)
+
+  const grievancesQuery = useQuery<{ status: string }[]>({
+    queryKey: ['grievances'],
+    queryFn: () => portalRequest<{ status: string }[]>('/api/grievances'),
+  })
+  const pendingGrievances = (grievancesQuery.data ?? []).filter((g) => g.status !== 'Resolved').length
 
   const isLoading = allQuery.isLoading || activeQuery.isLoading || revokedQuery.isLoading
 
@@ -110,8 +116,9 @@ function DashboardPage(): React.JSX.Element {
           />
           <StatCard
             label={t('dashboard.pendingGrievances')}
-            value={MOCK_PENDING_GRIEVANCES}
+            value={pendingGrievances}
             color="warning.main"
+            loading={grievancesQuery.isLoading}
           />
         </Box>
 

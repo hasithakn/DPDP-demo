@@ -43,6 +43,7 @@ import { getConsentStatusChipColor } from '../consent-registry/utils/statusChip'
 import { formatEpochTimestamp } from '../../utils/dateTime'
 import type { ConsentRecord } from '../../types/consent'
 import { useAuth } from '../../context/AuthContext'
+import { getPurposeDisplayName } from '../../utils/purposeDisplayNames'
 
 const BASE_FILTERS = { status: 'All' as const, startDate: '', endDate: '', consentType: '' }
 
@@ -78,7 +79,7 @@ function ConsentCard({
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1 }}>
             <Stack spacing={0.5} sx={{ flex: 1 }}>
               <Typography variant="subtitle1" fontWeight={700}>
-                {record.purposes.join(', ') || record.type}
+                {record.purposes.map(getPurposeDisplayName).join(', ') || record.type}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 {record.clientName}
@@ -188,74 +189,129 @@ function MyConsentsPage(): React.JSX.Element {
           </Alert>
         )}
 
+        {/* ── Pending Approval (shown first, prominently) ── */}
+        {!consentListQuery.isLoading && delegated.length > 0 && (
+          <Box
+            sx={{
+              border: 2,
+              borderColor: 'warning.main',
+              borderRadius: 2,
+              overflow: 'hidden',
+            }}
+          >
+            {/* Section header */}
+            <Box
+              sx={{
+                px: 2.5,
+                py: 1.5,
+                bgcolor: 'warning.main',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1.5,
+              }}
+            >
+              <Typography variant="subtitle1" fontWeight={800} sx={{ color: 'warning.contrastText', flex: 1 }}>
+                ⏳ Pending Your Approval
+              </Typography>
+              <Chip
+                label={delegated.length}
+                size="small"
+                sx={{
+                  bgcolor: 'warning.contrastText',
+                  color: 'warning.main',
+                  fontWeight: 800,
+                  height: 22,
+                  '& .MuiChip-label': { px: 1 },
+                }}
+              />
+            </Box>
+
+            {/* Sub-heading note */}
+            <Box sx={{ px: 2.5, py: 1, bgcolor: 'warning.50', borderBottom: 1, borderColor: 'warning.light' }}>
+              <Typography variant="caption" color="text.secondary">
+                A child or dependent has added you as their guardian. Review and approve or decline each consent below.
+              </Typography>
+            </Box>
+
+            {/* Cards */}
+            <Stack spacing={0}>
+              {delegated.map((record, idx) => (
+                <Box
+                  key={record.id}
+                  sx={{
+                    px: 2.5,
+                    py: 2,
+                    borderTop: idx === 0 ? 0 : 1,
+                    borderColor: 'divider',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 2,
+                    flexWrap: 'wrap',
+                    bgcolor: 'background.paper',
+                    '&:hover': { bgcolor: 'action.hover' },
+                  }}
+                >
+                  <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography variant="subtitle2" fontWeight={700} noWrap>
+                      {record.purposes.map(getPurposeDisplayName).join(', ') || record.type}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Consent ID: {record.id}
+                    </Typography>
+                  </Stack>
+                  <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="success"
+                      onClick={() => setApprovalDialogId(record.id)}
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="error"
+                      onClick={() => revokeMutation.mutate(record.id)}
+                    >
+                      Decline
+                    </Button>
+                  </Stack>
+                </Box>
+              ))}
+            </Stack>
+          </Box>
+        )}
+
+        {/* ── Active & past consents ── */}
         {consentListQuery.isLoading ? (
           <Typography color="text.secondary">{t('customer.consents.loading')}</Typography>
         ) : consentListQuery.isError ? (
           <Typography color="error.main">{t('customer.consents.error')}</Typography>
-        ) : activeAndPast.length === 0 ? (
+        ) : activeAndPast.length === 0 && delegated.length === 0 ? (
           <Typography color="text.secondary">{t('customer.consents.empty')}</Typography>
-        ) : (
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-              gap: 2,
-            }}
-          >
-            {activeAndPast.map((record) => (
-              <ConsentCard
-                key={record.id}
-                record={record}
-                onRevoke={(id) => setRevokeDialogId(id)}
-                onViewDetails={(id) => navigate(`/customer/consents/${encodeURIComponent(id)}`)}
-              />
-            ))}
-          </Box>
-        )}
-
-        {delegated.length > 0 && (
+        ) : activeAndPast.length > 0 ? (
           <Stack spacing={2}>
-            <Typography variant="h6" fontWeight={700}>
-              {t('customer.consents.delegated.title')}
-            </Typography>
-            <Stack spacing={2}>
-              {delegated.map((record) => (
-                <Card key={record.id} sx={{ boxShadow: 1, borderLeft: 3, borderColor: 'warning.main' }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-                      <Stack spacing={0.5}>
-                        <Typography variant="subtitle2" fontWeight={600}>
-                          {record.purposes.join(', ') || record.type}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {t('customer.consents.delegated.pendingApproval')}
-                        </Typography>
-                      </Stack>
-                      <Stack direction="row" spacing={1}>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          color="success"
-                          onClick={() => setApprovalDialogId(record.id)}
-                        >
-                          {t('customer.consents.delegated.approve')}
-                        </Button>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          color="error"
-                          onClick={() => revokeMutation.mutate(record.id)}
-                        >
-                          {t('customer.consents.delegated.decline')}
-                        </Button>
-                      </Stack>
-                    </Box>
-                  </CardContent>
-                </Card>
+            <Typography variant="h6" fontWeight={700}>My Consents</Typography>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+                gap: 2,
+              }}
+            >
+              {activeAndPast.map((record) => (
+                <ConsentCard
+                  key={record.id}
+                  record={record}
+                  onRevoke={(id) => setRevokeDialogId(id)}
+                  onViewDetails={(id) => navigate(`/customer/consents/${encodeURIComponent(id)}`)}
+                />
               ))}
-            </Stack>
+            </Box>
           </Stack>
-        )}
+        ) : null}
       </Stack>
 
       {revokeDialogId ? (
@@ -279,6 +335,7 @@ function MyConsentsPage(): React.JSX.Element {
           open={Boolean(approvalDialogId)}
           consentId={approvalDialogId}
           purposes={approvalConsentQuery.data?.purposes ?? []}
+          authorizations={approvalConsentQuery.data?.authorizations}
           loading={approveMutation.isPending || approvalConsentQuery.isLoading}
           onClose={() => setApprovalDialogId(null)}
           onConfirm={(selectedOptionalElements) => {

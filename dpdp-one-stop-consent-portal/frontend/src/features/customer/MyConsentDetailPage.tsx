@@ -311,6 +311,7 @@ function MyConsentDetailPage(): React.JSX.Element {
         open={approveDialogOpen}
         consentId={id}
         purposes={detail.purposes}
+        authorizations={detail.authorizations}
         loading={approveMutation.isPending}
         onClose={() => setApproveDialogOpen(false)}
         onConfirm={(selectedOptionalElements) => {

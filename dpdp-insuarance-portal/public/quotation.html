@@ -331,6 +331,9 @@
   .json-num  { color: #b5cea8; }
   .json-bool { color: #569cd6; }
   .json-null { color: #808080; }
+  .m-get { background: #1a4731; color: #4ade80; }
+  .api-chevron { font-size: 9px; color: #64748b; flex-shrink: 0; margin-left: auto; padding-left: 6px; }
+  .api-entry-head:hover { background: rgba(255,255,255,.07); }
 </style>
 </head>
 <body>
@@ -378,9 +381,9 @@
         </div>
         <div class="form-group">
           <label for="field-age">Age <span class="required-star">*</span></label>
-          <input type="number" id="field-age" placeholder="e.g. 32" min="18" max="70" autocomplete="off">
+          <input type="number" id="field-age" placeholder="e.g. 32" min="1" max="100" autocomplete="off" oninput="onAgeInput()">
           <div class="field-hint"><span class="field-hint-icon">📊</span> Used to calculate your insurance premium based on your risk profile.</div>
-          <div class="field-error" id="err-age">Please enter a valid age (18–70).</div>
+          <div class="field-error" id="err-age">Please enter a valid age (1–100).</div>
         </div>
       </div>
       <div class="form-grid single">
@@ -392,36 +395,69 @@
         </div>
       </div>
 
-      <hr class="form-divider">
-
-      <!-- Purpose description for create_custom_insurance_policy -->
-      <div id="policy-purpose-loading" class="purpose-loading">
-        <div class="spinner"></div> Loading data usage information from Consent Manager…
-      </div>
-      <div id="policy-purpose-box" class="purpose-box" style="display:none; margin-bottom:20px;">
-        <div class="purpose-box-label">
-          <span>🔍</span> Why we collect this information
+      <!-- Guardian section — shown when age < 18 -->
+      <div id="guardian-section" style="display:none; margin-top:4px; margin-bottom:4px;">
+        <div style="background:#fef9c3; border:1px solid #fde047; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
+          <div style="display:flex; align-items:flex-start; gap:10px;">
+            <span style="font-size:18px; flex-shrink:0;">👨‍👩‍👦</span>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:#854d0e; margin-bottom:4px;">Guardian Approval Required</div>
+              <div style="font-size:12px; color:#92400e; line-height:1.55;">
+                Under the DPDP Act 2023, consent for minors must be given or co-authorised by a parent or lawful guardian.
+                A delegated consent will be created and an approval request will be sent to the guardian's email.
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="purpose-box-text" id="policy-purpose-desc">Loading…</div>
+        <div class="form-group">
+          <label for="field-guardian-email">Guardian's Email Address <span class="required-star">*</span></label>
+          <input type="email" id="field-guardian-email" placeholder="e.g. parent@example.com" autocomplete="off">
+          <div class="field-hint"><span class="field-hint-icon">📧</span> The guardian will receive an approval request for this consent.</div>
+          <div class="field-error" id="err-guardian-email">Please enter a valid guardian email address.</div>
+        </div>
       </div>
+
+      <hr class="form-divider">
 
       <!-- Consent section -->
       <div class="consent-section-title">
         <span>🔐</span> Your Consent &amp; Privacy Preferences
       </div>
 
-      <!-- Marketing email (optional) -->
+      <!-- Purpose 1 — mandatory (locked) -->
+      <div class="consent-item required-consent" style="margin-bottom:12px;">
+        <div class="consent-row">
+          <input type="checkbox" class="consent-checkbox" checked disabled style="opacity:.55; cursor:not-allowed;">
+          <div class="consent-label">
+            <strong>Generate Insurance Quotation</strong>
+            <div class="consent-desc loaded" id="policy-purpose-desc" style="margin-top:4px;">
+              Needed to generate a personalised policy quote.
+            </div>
+            <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;" id="policy-elements-row">
+              <span style="font-size:11px; font-weight:700; background:var(--primary-light); color:var(--primary); padding:2px 8px; border-radius:5px;">Full Name</span>
+              <span style="font-size:11px; font-weight:700; background:var(--primary-light); color:var(--primary); padding:2px 8px; border-radius:5px;">Age</span>
+              <span style="font-size:11px; font-weight:700; background:var(--primary-light); color:var(--primary); padding:2px 8px; border-radius:5px;">Email Address</span>
+            </div>
+          </div>
+          <span class="consent-badge required">Required</span>
+        </div>
+      </div>
+
+      <!-- Purpose 2 — optional marketing -->
       <div class="consent-item optional-consent" id="consent-marketing-item">
         <div class="consent-row">
           <input type="checkbox" class="consent-checkbox" id="consent-marketing" onchange="onMarketingChange()">
           <div class="consent-label">
             <strong onclick="document.getElementById('consent-marketing').click()">
-              Send me personalised insurance offers and policy tips by email
+              Receive Marketing Emails
             </strong>
-            <div class="consent-desc" id="marketing-purpose-desc">
+            <div class="consent-desc" id="marketing-purpose-desc" style="margin-top:4px;">
               <span class="purpose-loading" style="display:inline-flex; gap:6px; align-items:center;">
                 <span class="spinner" style="width:12px;height:12px;border-width:1.5px;"></span> Loading…
               </span>
+            </div>
+            <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:11px; font-weight:700; background:#fef9c3; color:#854d0e; padding:2px 8px; border-radius:5px;">Email Address</span>
             </div>
           </div>
           <span class="consent-badge optional">Optional</span>
@@ -434,14 +470,29 @@
         <span>⏱</span> How long should we keep consent to use your data?
       </div>
       <div class="duration-selector">
-        <label class="duration-option"><input type="radio" name="consent-duration" value="86400000"><span>1 Day</span></label>
-        <label class="duration-option"><input type="radio" name="consent-duration" value="604800000"><span>1 Week</span></label>
-        <label class="duration-option"><input type="radio" name="consent-duration" value="2592000000" checked><span>1 Month</span></label>
-        <label class="duration-option"><input type="radio" name="consent-duration" value="31536000000"><span>1 Year</span></label>
+        <label class="duration-option"><input type="radio" name="consent-duration" value="15552000000"><span>6 Months</span></label>
+        <label class="duration-option"><input type="radio" name="consent-duration" value="31536000000" checked><span>1 Year</span></label>
+        <label class="duration-option"><input type="radio" name="consent-duration" value="63072000000"><span>2 Years</span></label>
+      </div>
+
+      <!-- DPO Contact & One-Stop Portal -->
+      <hr class="form-divider" style="margin: 20px 0 16px;">
+      <div class="consent-section-title" style="margin-bottom:14px;">
+        <span>🛡️</span> Your Data Rights
+      </div>
+      <div style="border:1px solid var(--border); border-radius:12px; padding:16px 18px; background:#fafafa;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); margin-bottom:10px;">Data Protection Officer</div>
+        <div id="dpo-loading" class="purpose-loading"><div class="spinner"></div> Loading DPO details…</div>
+        <div id="dpo-list" style="display:none;"></div>
+        <div id="dpo-empty" style="display:none; font-size:13px; color:var(--muted); font-style:italic;">No DPO configured.</div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); line-height:1.55;">
+          You can review or revoke your consent at any time via our
+          <a id="consent-portal-link" href="http://localhost:5173" target="_blank" style="color:var(--primary); font-weight:600;">One-Stop Consent Portal →</a>
+        </div>
       </div>
 
       <!-- Error -->
-      <div class="submit-error" id="submit-error"></div>
+      <div class="submit-error" id="submit-error" style="margin-top:16px;"></div>
 
     </div><!-- /form-body -->
 
@@ -450,7 +501,7 @@
         By submitting this form, a consent record will be created in our Consent Management system. You can review or revoke your consent at any time from your account.
       </div>
       <button class="btn-submit" id="btn-submit" onclick="submitForm()">
-        Get My Quotation →
+        <span id="btn-submit-label">Get My Quotation →</span>
       </button>
     </div>
   </div>
@@ -481,13 +532,13 @@
 <script>
   var purposeData = {};
 
-  function loadConfig() {
-    fetch('/api/config').then(function(r) { return r.json(); }).then(function(cfg) {
-      var name = cfg.companyName || 'Life Insurance Provider';
-      document.getElementById('company-name').textContent = name;
-      document.getElementById('footer-company').textContent = name + ' © 2025';
-      document.title = 'Get a Quotation — ' + name;
-    }).catch(function() {});
+  function onAgeInput() {
+    var age = parseInt(document.getElementById('field-age').value, 10);
+    var isMinor = !isNaN(age) && age < 18;
+    document.getElementById('guardian-section').style.display = isMinor ? 'block' : 'none';
+    document.getElementById('btn-submit-label').textContent = isMinor
+      ? 'Request Guardian Approval →'
+      : 'Get My Quotation →';
   }
 
   function loadPurposes() {
@@ -507,20 +558,12 @@
   }
 
   function applyPurposeDescriptions() {
-    // Policy purpose box
+    // Mandatory policy consent desc
     var policyPurpose = purposeData['create_custom_insurance_policy'];
-    var loading = document.getElementById('policy-purpose-loading');
-    var box     = document.getElementById('policy-purpose-box');
-    var descEl  = document.getElementById('policy-purpose-desc');
-
-    var fallbackPolicyDesc = 'We collect your full name, email address, and age to design a personalised life insurance plan tailored to your specific needs. Your age enables us to calculate an accurate premium based on your risk profile. Your contact details ensure we can deliver your policy documents and reach you if we need to discuss your coverage.';
+    var descEl = document.getElementById('policy-purpose-desc');
     if (policyPurpose && policyPurpose.description) {
       descEl.textContent = policyPurpose.description;
-    } else {
-      descEl.textContent = fallbackPolicyDesc;
     }
-    loading.style.display = 'none';
-    box.style.display = 'block';
 
     // Marketing purpose description
     var marketingPurpose = purposeData['marketing_via_email'];
@@ -534,17 +577,9 @@
   }
 
   function hidePurposeLoading() {
-    var loading = document.getElementById('policy-purpose-loading');
-    if (loading) loading.style.display = 'none';
-    var box    = document.getElementById('policy-purpose-box');
-    var descEl = document.getElementById('policy-purpose-desc');
-    if (box && box.style.display === 'none') {
-      if (descEl) descEl.textContent = 'We collect your full name, email address, and age to design a personalised life insurance plan tailored to your specific needs. Your age enables us to calculate an accurate premium based on your risk profile. Your contact details ensure we can deliver your policy documents and reach you if we need to discuss your coverage.';
-      box.style.display = 'block';
-    }
     var mDesc = document.getElementById('marketing-purpose-desc');
     if (mDesc && !mDesc.classList.contains('loaded')) {
-      mDesc.textContent = 'Receive personalised insurance offers and helpful tips. You can unsubscribe at any time.';
+      mDesc.textContent = 'Personalised insurance offers and helpful tips delivered to your inbox. Unsubscribe at any time.';
     }
   }
 
@@ -567,15 +602,17 @@
   }
 
   function validate() {
-    var name  = document.getElementById('field-name').value.trim();
-    var age   = parseInt(document.getElementById('field-age').value, 10);
-    var email = document.getElementById('field-email').value.trim();
+    var name    = document.getElementById('field-name').value.trim();
+    var ageRaw  = document.getElementById('field-age').value.trim();
+    var age     = parseInt(ageRaw, 10);
+    var email   = document.getElementById('field-email').value.trim();
+    var isMinor = !isNaN(age) && age < 18;
 
     var ok = true;
     showError('field-name', 'err-name', !name);
     if (!name) ok = false;
 
-    var ageOk = !isNaN(age) && age >= 18 && age <= 70;
+    var ageOk = !isNaN(age) && age >= 1 && age <= 100;
     showError('field-age', 'err-age', !ageOk);
     if (!ageOk) ok = false;
 
@@ -583,90 +620,124 @@
     showError('field-email', 'err-email', !emailOk);
     if (!emailOk) ok = false;
 
+    if (isMinor) {
+      var guardianEmail = document.getElementById('field-guardian-email').value.trim();
+      var guardianOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail);
+      showError('field-guardian-email', 'err-guardian-email', !guardianOk);
+      if (!guardianOk) ok = false;
+    }
+
     return ok;
+  }
+
+  async function postConsent(payload) {
+    var r = await fetch('/api/consents', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var data = await r.json();
+    return { ok: r.ok, status: r.status, data: data };
   }
 
   async function submitForm() {
     document.getElementById('submit-error').classList.remove('show');
-
     if (!validate()) return;
 
-    var name           = document.getElementById('field-name').value.trim();
-    var age            = document.getElementById('field-age').value.trim();
-    var email          = document.getElementById('field-email').value.trim();
-    var wantsMarketing = document.getElementById('consent-marketing').checked;
-    var durationMs     = parseInt(document.querySelector('input[name="consent-duration"]:checked').value, 10);
-    var validityTime   = Date.now() + durationMs;
+    var name          = document.getElementById('field-name').value.trim();
+    var age           = document.getElementById('field-age').value.trim();
+    var email         = document.getElementById('field-email').value.trim();
+    var wantsMarketing= document.getElementById('consent-marketing').checked;
+    var durationMs    = parseInt(document.querySelector('input[name="consent-duration"]:checked').value, 10);
+    var validityTime  = Date.now() + durationMs;
+    var isMinor       = parseInt(age, 10) < 18;
+    var guardianEmail = isMinor ? document.getElementById('field-guardian-email').value.trim() : null;
 
-    // Build consent purposes
-    var purposes = [
-      {
-        name: 'create_custom_insurance_policy',
-        elements: [
-          { name: 'name',  isUserApproved: true, value: {} },
-          { name: 'email', isUserApproved: true, value: {} },
-          { name: 'age',   isUserApproved: true, value: {} }
+    // Build authorizations based on age
+    // Delegated consent uses CREATED so it waits for guardian approval before activating
+    var authorizations = isMinor
+      ? [
+          { userId: guardianEmail, type: 'delegate',         status: 'CREATED', resources: {} },
+          { userId: email,         type: 'delegate_subject', status: 'CREATED', resources: { delegationType: 'parental_biological', revocationPolicy: 'ANY' } }
         ]
-      }
-    ];
-
-    if (wantsMarketing) {
-      purposes.push({
-        name: 'marketing_via_email',
-        elements: [{ name: 'marketing_via_email', isUserApproved: true, value: {} }]
-      });
-    }
+      : [{ userId: email, type: 'authorisation', status: 'APPROVED' }];
 
     var btn = document.getElementById('btn-submit');
     btn.disabled = true;
-    btn.textContent = '⏳ Submitting…';
+    document.getElementById('btn-submit-label').textContent = '⏳ Submitting…';
 
     await clearApiLogs();
 
     try {
-      var r = await fetch('/api/consents', {
+      // Single consent with all purposes
+      var purposes = [
+        {
+          name: 'create_custom_insurance_policy',
+          elements: [
+            { name: 'name',  isUserApproved: true, value: {} },
+            { name: 'email', isUserApproved: true, value: {} },
+            { name: 'age',   isUserApproved: true, value: {} }
+          ]
+        }
+      ];
+      if (wantsMarketing) {
+        purposes.push({
+          name: 'marketing_via_email',
+          elements: [{ name: 'email', isUserApproved: true, value: {} }]
+        });
+      }
+
+      var r1 = await postConsent({
+        userId: email,
+        validityTime: validityTime,
+        authorizations: authorizations,
+        purposes: purposes
+      });
+
+      // Store PII in the one-stop portal for the data subject (child in delegate case)
+      await fetch('/api/store-user-pii', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: email,
-          purposes: purposes,
-          userData: { name: name, email: email, age: age },
-          validityTime: validityTime
+          pii: [
+            { key: 'name',  label: 'Full Name',     value: name },
+            { key: 'email', label: 'Email Address', value: email },
+            { key: 'age',   label: 'Age',           value: age }
+          ]
         })
-      });
+      }).catch(function() {});
 
-      var data = await r.json();
       await refreshApiLogs();
 
-      if (r.ok) {
-        // Store details for thank-you page
+      if (r1.ok) {
         sessionStorage.setItem('quotation_name',       name);
         sessionStorage.setItem('quotation_email',      email);
-        sessionStorage.setItem('quotation_consent_id', data.id || data.consentId || '');
+        sessionStorage.setItem('quotation_consent_id', r1.data.id || '');
         sessionStorage.setItem('quotation_marketing',  wantsMarketing ? 'yes' : 'no');
-        btn.textContent = '✓ Consent recorded — redirecting…';
+        sessionStorage.setItem('quotation_is_minor',   isMinor ? 'yes' : 'no');
+        document.getElementById('btn-submit-label').textContent = '✓ Consent recorded — redirecting…';
         btn.style.background = '#2e7d32';
         setTimeout(function() { window.location.href = '/thank-you.html'; }, 2500);
       } else {
-        var errMsg = (data && data.error) ? data.error : 'Submission failed. Please try again.';
+        var errMsg = (r1.data && r1.data.error) ? r1.data.error : 'Submission failed. Please try again.';
         document.getElementById('submit-error').textContent = '⚠ ' + errMsg;
         document.getElementById('submit-error').classList.add('show');
         btn.disabled = false;
-        btn.textContent = 'Get My Quotation →';
+        document.getElementById('btn-submit-label').textContent = isMinor ? 'Request Guardian Approval →' : 'Get My Quotation →';
       }
     } catch (e) {
       document.getElementById('submit-error').textContent = '⚠ Could not connect to server. Please try again.';
       document.getElementById('submit-error').classList.add('show');
       btn.disabled = false;
-      btn.textContent = 'Get My Quotation →';
+      document.getElementById('btn-submit-label').textContent = isMinor ? 'Request Guardian Approval →' : 'Get My Quotation →';
     }
   }
 
   // Clear errors on input
-  ['field-name','field-age','field-email'].forEach(function(id) {
-    document.getElementById(id).addEventListener('input', function() {
-      this.classList.remove('error');
-    });
+  ['field-name','field-age','field-email','field-guardian-email'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', function() { this.classList.remove('error'); });
   });
 
   // ── API Viewer ────────────────────────────────────────────────────────────────
@@ -685,8 +756,7 @@
     try {
       var r = await fetch('/api/logs');
       var logs = await r.json();
-      // Only show non-GET requests (filter out config/purposes loading calls)
-      var filtered = logs.filter(function(l) { return (l.method || '').toUpperCase() !== 'GET'; });
+      var filtered = logs.filter(function(l) { return (l.url || '').indexOf('/api/v1/') >= 0; });
       renderApiLogs(filtered);
       document.getElementById('api-count').textContent = filtered.length;
     } catch (e) {}
@@ -698,25 +768,34 @@
       body.innerHTML = '<div class="api-drawer-empty">Submit the form to see the consent creation API call here.</div>';
       return;
     }
-    body.innerHTML = logs.map(function(log) {
+    body.innerHTML = logs.map(function(log, i) {
       var m = (log.method || 'POST').toUpperCase();
-      var mClass = { POST: 'm-post', PUT: 'm-put', DELETE: 'm-delete' }[m] || 'm-post';
+      var mClass = { POST: 'm-post', PUT: 'm-put', DELETE: 'm-delete', GET: 'm-get' }[m] || 'm-post';
       var sOk = log.status >= 200 && log.status < 300;
       var shortUrl = (log.url || '').replace(/https?:\/\/[^/]+/, '');
+      var bodyHtml =
+        (log.reqBody
+          ? '<div class="api-block-label">Request Body</div><div class="api-code">' + syntaxHighlight(log.reqBody) + '</div>'
+          : '') +
+        '<div class="api-block-label">Response (' + log.status + ')</div><div class="api-code">' + syntaxHighlight(log.resBody) + '</div>';
       return '<div class="api-entry">' +
-        '<div class="api-entry-head">' +
+        '<div class="api-entry-head" onclick="toggleApiEntry(this)" style="cursor:pointer;">' +
         '<span class="api-method ' + mClass + '">' + m + '</span>' +
         '<span class="api-url" title="' + escHtml(log.url || '') + '">' + escHtml(shortUrl) + '</span>' +
         '<span class="api-status ' + (sOk ? 's-ok' : 's-err') + '">' + log.status + '</span>' +
+        '<span class="api-chevron">▶</span>' +
         '</div>' +
-        '<div class="api-entry-body">' +
-        (log.reqBody
-          ? '<div class="api-block-label">Request Body</div><div class="api-code">' + syntaxHighlight(log.reqBody) + '</div>'
-          : '<div class="api-block-label">Request Body</div><div class="api-code" style="color:#4a5568;font-style:italic">No body</div>') +
-        '<div class="api-block-label">Response (' + log.status + ')</div><div class="api-code">' + syntaxHighlight(log.resBody) + '</div>' +
-        '</div>' +
+        '<div class="api-entry-body" style="display:none;">' + bodyHtml + '</div>' +
         '</div>';
-    }).join('<div class="api-entry-sep"></div>');
+    }).join('');
+  }
+
+  function toggleApiEntry(head) {
+    var body = head.nextElementSibling;
+    var chevron = head.querySelector('.api-chevron');
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : 'block';
+    if (chevron) chevron.textContent = open ? '▶' : '▼';
   }
 
   function escHtml(str) {
@@ -735,11 +814,50 @@
     });
   }
 
+  function loadDPO() {
+    fetch('/api/dpo').then(function(r) { return r.ok ? r.json() : []; }).then(function(dpos) {
+      document.getElementById('dpo-loading').style.display = 'none';
+      if (!dpos || dpos.length === 0) {
+        document.getElementById('dpo-empty').style.display = 'block';
+        return;
+      }
+      var html = dpos.map(function(dpo) {
+        return '<div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:8px;">' +
+          '<span style="font-size:18px; flex-shrink:0;">👤</span>' +
+          '<div>' +
+            '<div style="font-size:14px; font-weight:600; color:var(--text);">' + escHtml(dpo.name || '—') + '</div>' +
+            '<div style="font-size:12px; color:var(--muted);">' +
+              '<a href="mailto:' + escHtml(dpo.email || '') + '" style="color:var(--primary);">' + escHtml(dpo.email || '—') + '</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      document.getElementById('dpo-list').innerHTML = html;
+      document.getElementById('dpo-list').style.display = 'block';
+    }).catch(function() {
+      document.getElementById('dpo-loading').style.display = 'none';
+      document.getElementById('dpo-empty').style.display = 'block';
+    });
+  }
+
+  function loadConfig() {
+    fetch('/api/config').then(function(r) { return r.json(); }).then(function(cfg) {
+      var name = cfg.companyName || 'Life Insurance Provider';
+      document.getElementById('company-name').textContent = name;
+      document.getElementById('footer-company').textContent = name + ' © 2025';
+      document.title = 'Get a Quotation — ' + name;
+      if (cfg.consentPortalUrl) {
+        document.getElementById('consent-portal-link').href = cfg.consentPortalUrl;
+      }
+    }).catch(function() {});
+  }
+
   // Clear stale logs from previous pages on load
   clearApiLogs();
 
   loadConfig();
   loadPurposes();
+  loadDPO();
 
   // ── Split Resize ─────────────────────────────────────────────────────────────
   (function() {

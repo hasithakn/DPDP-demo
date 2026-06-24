@@ -150,31 +150,41 @@
 
 <main>
   <div class="portal-heading">
-    <span class="portal-eyebrow">Demo Portal</span>
+    <span class="portal-eyebrow">DPDP Demo</span>
     <h1>Select a View</h1>
-    <p>Choose whether to access the Insurance Company portal or the Admin configuration panel.</p>
+    <p>Choose a portal to begin. The insurance portal shows consent at the point of a quote; the One-Stop Portal is where customers and admins manage consent lifecycle.</p>
   </div>
 
-  <div class="portal-cards">
+  <div class="portal-cards" style="grid-template-columns:1fr 1fr 1fr; max-width:1100px;">
 
     <a href="/home.html" class="portal-card insurance">
       <div class="card-icon">🏠</div>
       <div>
-        <div class="card-label">Customer Facing</div>
-        <div class="card-title">Insurance Company Landing Page</div>
-        <div class="card-desc">Browse insurance plans, get a personalised quotation, log in to manage your account and review your consents.</div>
+        <div class="card-label">Scene 1 · Insurance Portal</div>
+        <div class="card-title">Customer Journey</div>
+        <div class="card-desc">Get a personalised quotation, grant consent, log in to view quotation status and manage your account.</div>
       </div>
-      <div class="card-arrow">Go to Landing Page →</div>
+      <div class="card-arrow">Go to Insurance Portal →</div>
     </a>
 
-    <a href="/setup/" class="portal-card admin">
-      <div class="card-icon">⚙️</div>
+    <a id="admin-portal-link" href="http://localhost:5173" target="_blank" class="portal-card admin">
+      <div class="card-icon">🔐</div>
       <div>
-        <div class="card-label">Internal / Admin</div>
-        <div class="card-title">Insurance Company Admin Portal</div>
-        <div class="card-desc">One-time setup to register consent elements and purposes in the Consent Manager before the customer portal is used.</div>
+        <div class="card-label">Scene 0 · One-Stop Portal</div>
+        <div class="card-title">Admin / DPO View</div>
+        <div class="card-desc">Configure consent elements, purposes, DPO contacts, and data processors. View all consents and manage grievances.</div>
       </div>
       <div class="card-arrow">Go to Admin Portal →</div>
+    </a>
+
+    <a id="customer-portal-link" href="http://localhost:5173" target="_blank" class="portal-card insurance" style="border-color:var(--accent);">
+      <div class="card-icon">👤</div>
+      <div>
+        <div class="card-label">Scene 5 · One-Stop Portal</div>
+        <div class="card-title">Customer View</div>
+        <div class="card-desc">View and manage your own consents, file a concern, update personal data, or delete your account.</div>
+      </div>
+      <div class="card-arrow" style="color:var(--accent);">Go to Customer Portal →</div>
     </a>
 
   </div>
@@ -189,7 +199,10 @@
     var name = cfg.companyName || 'Life Insurance Provider';
     document.getElementById('company-name').textContent = name;
     document.getElementById('footer-company').textContent = name + ' © 2025';
-    document.title = 'Demo Portal — ' + name;
+    document.title = 'DPDP Demo — ' + name;
+    var base = cfg.consentPortalUrl || 'http://localhost:5173';
+    document.getElementById('admin-portal-link').href    = base + '/admin/dashboard';
+    document.getElementById('customer-portal-link').href = base + '/customer/consents';
   }).catch(function() {});
 </script>
 </body>

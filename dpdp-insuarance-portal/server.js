@@ -7,9 +7,11 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const OPENFGC_BASE = process.env.OPENFGC_BASE || config.openfgcUrl || 'http://localhost:3000';
-const ORG_ID      = process.env.ORG_ID        || config.orgId      || 'DEMO-ORG-002';
-const PORT        = process.env.PORT           || config.port       || 3020;
+const OPENFGC_BASE       = process.env.OPENFGC_BASE        || config.openfgcUrl        || 'http://localhost:3000';
+const ORG_ID             = process.env.ORG_ID              || config.orgId             || 'insurance-org';
+const PORT               = process.env.PORT                || config.port              || 3020;
+const PORTAL_BACKEND_URL = process.env.PORTAL_BACKEND_URL  || config.portalBackendUrl  || 'http://localhost:3001';
+const CONSENT_PORTAL_URL = process.env.CONSENT_PORTAL_URL  || config.consentPortalUrl  || 'http://localhost:5173';
 
 // ─── Element definitions ──────────────────────────────────────────────────────
 const ELEMENT_DEFINITIONS = [
@@ -84,7 +86,7 @@ async function fgcFetch(method, urlPath, body) {
     headers: {
       'Content-Type': 'application/json',
       'org-id': ORG_ID,
-      'TPP-client-id': ORG_ID
+      'group-id': ORG_ID
     }
   };
   if (body !== undefined) opts.body = JSON.stringify(body);
@@ -103,7 +105,45 @@ app.get('/api/logs', (_, res) => {
 });
 
 app.get('/api/config', (_, res) => {
-  res.json({ companyName: config.companyName, orgId: ORG_ID });
+  res.json({ companyName: config.companyName, orgId: ORG_ID, consentPortalUrl: CONSENT_PORTAL_URL });
+});
+
+// Store PII for a user in the one-stop portal backend
+app.post('/api/store-user-pii', async (req, res) => {
+  try {
+    const { userId, pii } = req.body;
+    if (!userId || !Array.isArray(pii)) return res.status(400).json({ error: 'userId and pii[] required' });
+    // Ensure user record exists (409 is fine — already there)
+    await fetch(`${PORTAL_BACKEND_URL}/api/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: userId, email: userId })
+    });
+    const r = await fetch(`${PORTAL_BACKEND_URL}/api/users/${encodeURIComponent(userId)}/pii`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pii)
+    });
+    const text = await r.text();
+    let data;
+    try { data = JSON.parse(text); } catch (e) { data = {}; }
+    logCall('PUT', `${PORTAL_BACKEND_URL}/api/users/${userId}/pii`, pii, r.status, data);
+    res.status(r.status).json(data);
+  } catch (e) {
+    console.error('[PII] Error:', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Proxy DPO list from the one-stop consent portal backend
+app.get('/api/dpo', async (_, res) => {
+  try {
+    const r = await fetch(`${PORTAL_BACKEND_URL}/api/dpo`);
+    const data = await r.json();
+    res.status(r.status).json(data);
+  } catch (e) {
+    res.json([]);
+  }
 });
 
 app.get('/api/elements', async (_, res) => {
@@ -293,20 +333,16 @@ app.post('/api/setup/create', async (_, res) => {
 // Create consent record after quotation form submission
 app.post('/api/consents', async (req, res) => {
   try {
-    const { userId, purposes } = req.body;
+    const { userId, purposes, validityTime, authorizations, type } = req.body;
     const payload = {
-      type: 'insurance_quotation',
-      validityTime: req.body.validityTime || (Date.now() + (90 * 24 * 60 * 60 * 1000)),
+      type: type || 'insurance_quotation',
+      validityTime: validityTime || (Date.now() + (90 * 24 * 60 * 60 * 1000)),
       recurringIndicator: false,
       dataAccessValidityDuration: 0,
       frequency: 0,
       purposes,
-      authorizations: [
-        {
-          userId: userId || 'anonymous',
-          type: 'authorisation',
-          status: 'APPROVED'
-        }
+      authorizations: authorizations || [
+        { userId: userId || 'anonymous', type: 'authorisation', status: 'APPROVED' }
       ]
     };
     console.log(`[Consent] Creating for userId=${userId}, purposes=${purposes.map(p => p.name).join(', ')}`);

@@ -35,6 +35,21 @@ interface AuthContextValue {
 
 function readSession(): AuthSession | null {
   try {
+    // Support auto-login from external portals via ?auto_login=username URL param
+    const params = new URLSearchParams(window.location.search)
+    const autoLogin = params.get('auto_login')
+    if (autoLogin?.trim()) {
+      const username = autoLogin.trim()
+      const role: UserRole = username.toLowerCase() === 'admin' ? 'admin' : 'customer'
+      const session: AuthSession = { username, role }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session))
+      // Remove the param from the URL without triggering a reload
+      params.delete('auto_login')
+      const newSearch = params.toString()
+      const newUrl = window.location.pathname + (newSearch ? '?' + newSearch : '') + window.location.hash
+      window.history.replaceState(null, '', newUrl)
+      return session
+    }
     const raw = sessionStorage.getItem(SESSION_KEY)
     return raw ? (JSON.parse(raw) as AuthSession) : null
   } catch {
