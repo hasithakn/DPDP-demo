@@ -35,105 +35,109 @@ function safeDecodeURIComponent(value: string): string {
   }
 }
 
-function buildBreadcrumbItems(
-  pathname: string,
-  homeLabel: string,
-  consentsLabel: string,
-): BreadcrumbItem[] {
-  const consentDetailsMatch = pathname.match(/^\/consents\/([^/]+)$/)
-
-  if (consentDetailsMatch) {
-    return [
-      {
-        label: homeLabel,
-        path: '/dashboard',
-        isCurrent: false,
-      },
-      {
-        label: consentsLabel,
-        path: '/consents',
-        isCurrent: false,
-      },
-      {
-        label: safeDecodeURIComponent(consentDetailsMatch[1]),
-        path: pathname,
-        isCurrent: true,
-      },
-    ]
+function buildBreadcrumbItems(pathname: string, labels: Record<string, string>): BreadcrumbItem[] {
+  const adminHome: BreadcrumbItem = {
+    label: labels.home,
+    path: '/admin/dashboard',
+    isCurrent: false,
+  }
+  const customerHome: BreadcrumbItem = {
+    label: labels.myConsents,
+    path: '/customer/consents',
+    isCurrent: false,
   }
 
-  if (pathname.startsWith('/consents')) {
-    return [
-      {
-        label: homeLabel,
-        path: '/dashboard',
-        isCurrent: false,
-      },
-      {
-        label: consentsLabel,
-        path: '/consents',
-        isCurrent: true,
-      },
-    ]
+  if (pathname.startsWith('/admin/')) {
+    const rest = pathname.slice('/admin/'.length)
+
+    if (rest === 'dashboard' || rest === '') {
+      return [{ ...adminHome, isCurrent: true }]
+    }
+
+    if (rest === 'consents') {
+      return [adminHome, { label: labels.allConsents, path: '/admin/consents', isCurrent: true }]
+    }
+
+    const consentDetailMatch = rest.match(/^consents\/([^/]+)$/)
+    if (consentDetailMatch) {
+      return [
+        adminHome,
+        { label: labels.allConsents, path: '/admin/consents', isCurrent: false },
+        {
+          label: safeDecodeURIComponent(consentDetailMatch[1]),
+          path: pathname,
+          isCurrent: true,
+        },
+      ]
+    }
+
+    if (rest === 'grievances') {
+      return [
+        adminHome,
+        { label: labels.grievances, path: '/admin/grievances', isCurrent: true },
+      ]
+    }
+
+    if (rest === 'configuration') {
+      return [
+        adminHome,
+        { label: labels.configuration, path: '/admin/configuration', isCurrent: true },
+      ]
+    }
+
+    return [{ ...adminHome, isCurrent: true }]
   }
 
-  return [
-    {
-      label: homeLabel,
-      path: '/dashboard',
-      isCurrent: true,
-    },
-  ]
+  if (pathname.startsWith('/customer/')) {
+    const rest = pathname.slice('/customer/'.length)
+
+    if (rest === 'consents') {
+      return [{ ...customerHome, isCurrent: true }]
+    }
+
+    const consentDetailMatch = rest.match(/^consents\/([^/]+)$/)
+    if (consentDetailMatch) {
+      return [
+        customerHome,
+        {
+          label: safeDecodeURIComponent(consentDetailMatch[1]),
+          path: pathname,
+          isCurrent: true,
+        },
+      ]
+    }
+
+    if (rest === 'my-data') {
+      return [customerHome, { label: labels.myData, path: '/customer/my-data', isCurrent: true }]
+    }
+
+    if (rest === 'grievance') {
+      return [
+        customerHome,
+        { label: labels.fileAConcern, path: '/customer/grievance', isCurrent: true },
+      ]
+    }
+
+    if (rest === 'account') {
+      return [customerHome, { label: labels.account, path: '/customer/account', isCurrent: true }]
+    }
+
+    if (rest === 'account/delete') {
+      return [
+        customerHome,
+        { label: labels.account, path: '/customer/account', isCurrent: false },
+        { label: labels.deleteAccount, path: '/customer/account/delete', isCurrent: true },
+      ]
+    }
+
+    return [{ ...customerHome, isCurrent: true }]
+  }
+
+  return [{ ...adminHome, isCurrent: true }]
 }
 
-function HeaderBreadcrumbs(): React.JSX.Element {
-  const { t } = useTranslation('common')
-  const location = useLocation()
-
-  const breadcrumbItems = buildBreadcrumbItems(
-    location.pathname,
-    t('layout.home'),
-    t('sidebar.allConsents'),
-  )
-
-  return (
-    <Box component="nav" aria-label={t('layout.breadcrumbAriaLabel')}>
-      <Breadcrumbs
-        separator={
-          <Box component="span" sx={{ display: 'inline-flex', transform: 'translateY(1px)' }}>
-            <ChevronRight size={14} aria-hidden="true" />
-          </Box>
-        }
-      >
-        {breadcrumbItems.map((item) =>
-          item.isCurrent ? (
-            <Typography
-              key={item.path}
-              component="span"
-              variant="body2"
-              color="text.primary"
-              fontWeight={600}
-              aria-current="page"
-            >
-              {item.label}
-            </Typography>
-          ) : (
-            <Link
-              key={item.path}
-              component={RouterLink}
-              to={item.path}
-              underline="hover"
-              color="text.secondary"
-              variant="body2"
-              sx={{ '&:hover': { color: 'text.primary' } }}
-            >
-              {item.label}
-            </Link>
-          ),
-        )}
-      </Breadcrumbs>
-    </Box>
-  )
+function HeaderBreadcrumbs(): null {
+  return null
 }
 
 export default HeaderBreadcrumbs

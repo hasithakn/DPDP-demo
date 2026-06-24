@@ -22,6 +22,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Chip,
   Divider,
   Skeleton,
   Stack,
@@ -43,6 +44,112 @@ import {
   useRevokeConsentMutation,
 } from './hooks/useConsentQueries'
 import { isConsentApprovableStatus, isConsentRevokableStatus } from './utils/statusChip'
+import { formatEpochTimestamp } from '../../utils/dateTime'
+import { getConsentStatusChipColor } from './utils/statusChip'
+
+interface AuditEvent {
+  status: string
+  timestamp: number
+  actor: string
+}
+
+function buildAuditEvents(detail: import('../../types/consent').ConsentDetailAPI): AuditEvent[] {
+  const events: AuditEvent[] = []
+  const actor = detail.authorizations?.[0]?.userId ?? 'system'
+
+  events.push({ status: 'CREATED', timestamp: detail.createdTime, actor })
+
+  if (detail.status !== 'CREATED') {
+    events.push({ status: detail.status.toUpperCase(), timestamp: detail.updatedTime, actor })
+  }
+
+  return events
+}
+
+const AUDIT_EVENT_LABELS: Record<string, string> = {
+  CREATED: 'Consent Created',
+  ACTIVE: 'Consent Activated',
+  REVOKED: 'Consent Revoked',
+  EXPIRED: 'Consent Expired',
+  REJECTED: 'Consent Rejected',
+}
+
+function AuditHistorySection({
+  detail,
+}: {
+  detail: import('../../types/consent').ConsentDetailAPI
+}): React.JSX.Element {
+  const { t } = useTranslation('common')
+  const events = buildAuditEvents(detail)
+
+  return (
+    <Card sx={{ boxShadow: 1 }}>
+      <CardHeader
+        title={
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Typography variant="subtitle1" fontWeight={700}>
+              {t('auditHistory.title')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              — {t('auditHistory.immutabilityNote')}
+            </Typography>
+          </Stack>
+        }
+        sx={{ pb: 0 }}
+      />
+      <Divider sx={{ mt: 2 }} />
+      <CardContent sx={{ pt: 2 }}>
+        <Stack spacing={0}>
+          {events.map((event, idx) => (
+            <Box
+              key={`audit-${event.status}-${String(idx)}`}
+              sx={{ display: 'flex', gap: 2, position: 'relative', pb: idx < events.length - 1 ? 3 : 0 }}
+            >
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <Box
+                  sx={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    bgcolor: 'primary.main',
+                    mt: 0.5,
+                    flexShrink: 0,
+                  }}
+                />
+                {idx < events.length - 1 && (
+                  <Box
+                    sx={{
+                      width: 1,
+                      flex: 1,
+                      bgcolor: 'divider',
+                      mt: 0.5,
+                    }}
+                  />
+                )}
+              </Box>
+              <Stack spacing={0.25} sx={{ flex: 1 }}>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Typography variant="body2" fontWeight={600}>
+                    {AUDIT_EVENT_LABELS[event.status] ?? event.status}
+                  </Typography>
+                  <Chip
+                    label={event.status}
+                    color={getConsentStatusChipColor(event.status)}
+                    size="small"
+                    variant="outlined"
+                  />
+                </Stack>
+                <Typography variant="caption" color="text.secondary">
+                  {formatEpochTimestamp(event.timestamp)} · {t('auditHistory.by')} {event.actor}
+                </Typography>
+              </Stack>
+            </Box>
+          ))}
+        </Stack>
+      </CardContent>
+    </Card>
+  )
+}
 
 function formatResourcesForModal(resources: unknown): string {
   if (!resources) {
@@ -160,7 +267,7 @@ function ConsentDetailsPage(): React.JSX.Element {
       >
         <Typography variant="h5">{t('consentRegistry.details.notFound')}</Typography>
         <Box>
-          <Button variant="outlined" onClick={() => navigate('/consents')}>
+          <Button variant="outlined" onClick={() => navigate(-1)}>
             {t('consentRegistry.details.back')}
           </Button>
         </Box>
@@ -184,7 +291,7 @@ function ConsentDetailsPage(): React.JSX.Element {
       >
         <Typography color="error.main">{t('consentRegistry.messages.loadFailed')}</Typography>
         <Box>
-          <Button variant="outlined" onClick={() => navigate('/consents')}>
+          <Button variant="outlined" onClick={() => navigate(-1)}>
             {t('consentRegistry.details.back')}
           </Button>
         </Box>
@@ -258,6 +365,8 @@ function ConsentDetailsPage(): React.JSX.Element {
           setResourcesModalOpen(false)
         }}
       />
+
+      <AuditHistorySection detail={detail} />
 
       <ConsentApprovalDialog
         key={`approval-${id}-${String(approvalDialogOpen)}`}

@@ -168,7 +168,7 @@ function ConsentRegistryTable({
       const consentID = event.currentTarget.dataset.consentId
 
       if (consentID) {
-        navigate(`/consents/${encodeURIComponent(consentID)}`)
+        navigate(`/admin/consents/${encodeURIComponent(consentID)}`)
       }
     },
     [navigate],

@@ -19,6 +19,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { approveMyConsent } from '../features/consent-registry/api/consentsApi'
 import { apiRequest } from '../utils/apiClient'
+import type { ConsentDetailAPI } from '../types/consent'
 
 const fetchMock = vi.fn()
 
@@ -27,8 +28,30 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const MOCK_DETAIL: ConsentDetailAPI = {
+  id: 'consent/123?draft',
+  type: 'test_consent',
+  status: 'CREATED',
+  createdTime: 0,
+  updatedTime: 0,
+  validityTime: 0,
+  recurringIndicator: false,
+  frequency: 0,
+  purposes: [
+    {
+      name: 'profile_access',
+      elements: [
+        { name: 'last_name', isUserApproved: true, isMandatory: false },
+      ],
+    },
+  ],
+  authorizations: [
+    { id: 'auth-1', userId: 'user-1', type: 'delegate', status: 'CREATED', updatedTime: 0 },
+  ],
+}
+
 describe('approveMyConsent', () => {
-  it('sends selected optional approvals to the BFF approve endpoint', async () => {
+  it('sends a PUT to /consents/:id with authorizations set to APPROVED', async () => {
     vi.stubGlobal('fetch', fetchMock)
     fetchMock.mockResolvedValue({
       ok: true,
@@ -38,20 +61,21 @@ describe('approveMyConsent', () => {
 
     const selectedOptionalElements = [{ purposeName: 'profile_access', elementName: 'last_name' }]
 
-    await approveMyConsent('consent/123?draft', selectedOptionalElements)
+    await approveMyConsent('consent/123?draft', MOCK_DETAIL, selectedOptionalElements)
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [requestUrl, requestInit] = fetchMock.mock.calls[0] ?? []
     const requestHeaders = new Headers((requestInit?.headers as HeadersInit | undefined) ?? {})
 
-    expect(String(requestUrl)).toContain('/me/consents/consent%2F123%3Fdraft/approve')
-    expect(requestInit).toMatchObject({
-      method: 'POST',
-      credentials: 'include',
-      body: JSON.stringify(selectedOptionalElements),
-    })
-    expect(requestHeaders.get('Accept')).toBe('application/json')
+    expect(String(requestUrl)).toContain('/consents/consent%2F123%3Fdraft')
+    expect(String(requestUrl)).not.toContain('/authorizations')
+    expect(requestInit?.method).toBe('PUT')
     expect(requestHeaders.get('Content-Type')).toBe('application/json')
+
+    const body = JSON.parse(requestInit?.body as string) as Record<string, unknown>
+    expect(body.type).toBe('test_consent')
+    const auths = body.authorizations as Array<{ status: string }>
+    expect(auths[0].status).toBe('APPROVED')
   })
 })
 

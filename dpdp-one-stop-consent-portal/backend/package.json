@@ -1,0 +1,16 @@
+{
+  "name": "dpdp-portal-backend",
+  "version": "1.0.0",
+  "description": "Backend service for DPDP One-Stop Consent Portal demo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "uuid": "^9.0.0"
+  }
+}

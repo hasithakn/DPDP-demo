@@ -17,9 +17,17 @@
  */
 
 import { Sidebar } from '@wso2/oxygen-ui'
-import { Clock3, House, ShieldCheck } from '@wso2/oxygen-ui-icons-react'
+import {
+  House,
+  MessageCircle,
+  Settings,
+  ShieldCheck,
+  User,
+  Inbox,
+} from '@wso2/oxygen-ui-icons-react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../context/AuthContext'
 
 interface AppSidebarProps {
   collapsed: boolean
@@ -32,73 +40,105 @@ interface SidebarItem {
   icon: React.JSX.Element
 }
 
-const DASHBOARD_ITEMS: SidebarItem[] = [
+const ADMIN_DASHBOARD_ITEMS: SidebarItem[] = [
   {
-    id: 'dashboard',
+    id: 'admin-dashboard',
     labelKey: 'sidebar.dashboard',
-    path: '/dashboard',
+    path: '/admin/dashboard',
     icon: <House size={18} />,
   },
 ]
 
-const CONSENT_ITEMS: SidebarItem[] = [
+const ADMIN_CONSENT_ITEMS: SidebarItem[] = [
   {
-    id: 'all-consents',
+    id: 'admin-all-consents',
     labelKey: 'sidebar.allConsents',
-    path: '/consents',
+    path: '/admin/consents',
     icon: <ShieldCheck size={18} />,
-  },
-  {
-    id: 'pending-consents',
-    labelKey: 'sidebar.pendingConsents',
-    path: '/consents?status=Pending',
-    icon: <Clock3 size={18} />,
   },
 ]
 
-const SIDEBAR_ITEMS: SidebarItem[] = [...DASHBOARD_ITEMS, ...CONSENT_ITEMS]
+const ADMIN_COMPLIANCE_ITEMS: SidebarItem[] = [
+  {
+    id: 'admin-grievances',
+    labelKey: 'sidebar.grievances',
+    path: '/admin/grievances',
+    icon: <MessageCircle size={18} />,
+  },
+]
 
-function mapPathToMenuId(pathname: string, search: string): string {
-  if (pathname.startsWith('/dashboard')) {
-    return 'dashboard'
-  }
+const ADMIN_ADMIN_ITEMS: SidebarItem[] = [
+  {
+    id: 'admin-configuration',
+    labelKey: 'sidebar.configuration',
+    path: '/admin/configuration',
+    icon: <Settings size={18} />,
+  },
+]
 
-  if (pathname.startsWith('/consents')) {
-    const status = new URLSearchParams(search).get('status')
+const CUSTOMER_ITEMS: SidebarItem[] = [
+  {
+    id: 'customer-consents',
+    labelKey: 'sidebar.myConsents',
+    path: '/customer/consents',
+    icon: <ShieldCheck size={18} />,
+  },
+  {
+    id: 'customer-my-data',
+    labelKey: 'sidebar.myData',
+    path: '/customer/my-data',
+    icon: <User size={18} />,
+  },
+  {
+    id: 'customer-grievances',
+    labelKey: 'sidebar.myGrievances',
+    path: '/customer/grievances',
+    icon: <Inbox size={18} />,
+  },
+  {
+    id: 'customer-account',
+    labelKey: 'sidebar.account',
+    path: '/customer/account',
+    icon: <Settings size={18} />,
+  },
+]
 
-    if (status === 'Pending') {
-      return 'pending-consents'
-    }
-
-    return 'all-consents'
-  }
-
-  return 'dashboard'
+function mapAdminPathToMenuId(pathname: string): string {
+  if (pathname.startsWith('/admin/consents')) return 'admin-all-consents'
+  if (pathname.startsWith('/admin/grievances')) return 'admin-grievances'
+  if (pathname.startsWith('/admin/configuration')) return 'admin-configuration'
+  return 'admin-dashboard'
 }
 
-function AppSidebar({ collapsed }: AppSidebarProps): React.JSX.Element {
-  const { t } = useTranslation('common')
-  const navigate = useNavigate()
-  const location = useLocation()
+function mapCustomerPathToMenuId(pathname: string): string {
+  if (pathname.startsWith('/customer/consents')) return 'customer-consents'
+  if (pathname.startsWith('/customer/my-data')) return 'customer-my-data'
+  if (pathname.startsWith('/customer/grievances')) return 'customer-grievances'
+  if (pathname.startsWith('/customer/account')) return 'customer-account'
+  return 'customer-consents'
+}
 
-  const activeItem = mapPathToMenuId(location.pathname, location.search)
+function AdminSidebar({
+  collapsed,
+  activeItem,
+  onSelect,
+}: {
+  collapsed: boolean
+  activeItem: string
+  onSelect: (id: string) => void
+}): React.JSX.Element {
+  const { t } = useTranslation('common')
 
   return (
     <Sidebar
       collapsed={collapsed}
       activeItem={activeItem}
-      onSelect={(id) => {
-        const selectedItem = SIDEBAR_ITEMS.find((item) => item.id === id)
-
-        if (selectedItem) {
-          navigate(selectedItem.path)
-        }
-      }}
+      onSelect={onSelect}
       aria-label={t('sidebar.ariaLabel')}
     >
       <Sidebar.Nav>
         <Sidebar.Category>
-          {DASHBOARD_ITEMS.map((item) => (
+          {ADMIN_DASHBOARD_ITEMS.map((item) => (
             <Sidebar.Item key={item.id} id={item.id}>
               <Sidebar.ItemIcon>{item.icon}</Sidebar.ItemIcon>
               <Sidebar.ItemLabel>{t(item.labelKey)}</Sidebar.ItemLabel>
@@ -107,8 +147,28 @@ function AppSidebar({ collapsed }: AppSidebarProps): React.JSX.Element {
         </Sidebar.Category>
 
         <Sidebar.Category>
-          <Sidebar.CategoryLabel>{t('sidebar.consent')}</Sidebar.CategoryLabel>
-          {CONSENT_ITEMS.map((item) => (
+          <Sidebar.CategoryLabel>{t('sidebar.consentManagement')}</Sidebar.CategoryLabel>
+          {ADMIN_CONSENT_ITEMS.map((item) => (
+            <Sidebar.Item key={item.id} id={item.id}>
+              <Sidebar.ItemIcon>{item.icon}</Sidebar.ItemIcon>
+              <Sidebar.ItemLabel>{t(item.labelKey)}</Sidebar.ItemLabel>
+            </Sidebar.Item>
+          ))}
+        </Sidebar.Category>
+
+        <Sidebar.Category>
+          <Sidebar.CategoryLabel>{t('sidebar.compliance')}</Sidebar.CategoryLabel>
+          {ADMIN_COMPLIANCE_ITEMS.map((item) => (
+            <Sidebar.Item key={item.id} id={item.id}>
+              <Sidebar.ItemIcon>{item.icon}</Sidebar.ItemIcon>
+              <Sidebar.ItemLabel>{t(item.labelKey)}</Sidebar.ItemLabel>
+            </Sidebar.Item>
+          ))}
+        </Sidebar.Category>
+
+        <Sidebar.Category>
+          <Sidebar.CategoryLabel>{t('sidebar.administration')}</Sidebar.CategoryLabel>
+          {ADMIN_ADMIN_ITEMS.map((item) => (
             <Sidebar.Item key={item.id} id={item.id}>
               <Sidebar.ItemIcon>{item.icon}</Sidebar.ItemIcon>
               <Sidebar.ItemLabel>{t(item.labelKey)}</Sidebar.ItemLabel>
@@ -118,6 +178,72 @@ function AppSidebar({ collapsed }: AppSidebarProps): React.JSX.Element {
       </Sidebar.Nav>
     </Sidebar>
   )
+}
+
+function CustomerSidebar({
+  collapsed,
+  activeItem,
+  onSelect,
+}: {
+  collapsed: boolean
+  activeItem: string
+  onSelect: (id: string) => void
+}): React.JSX.Element {
+  const { t } = useTranslation('common')
+
+  return (
+    <Sidebar
+      collapsed={collapsed}
+      activeItem={activeItem}
+      onSelect={onSelect}
+      aria-label={t('sidebar.ariaLabel')}
+    >
+      <Sidebar.Nav>
+        <Sidebar.Category>
+          {CUSTOMER_ITEMS.map((item) => (
+            <Sidebar.Item key={item.id} id={item.id}>
+              <Sidebar.ItemIcon>{item.icon}</Sidebar.ItemIcon>
+              <Sidebar.ItemLabel>{t(item.labelKey)}</Sidebar.ItemLabel>
+            </Sidebar.Item>
+          ))}
+        </Sidebar.Category>
+      </Sidebar.Nav>
+    </Sidebar>
+  )
+}
+
+function AppSidebar({ collapsed }: AppSidebarProps): React.JSX.Element {
+  const { session } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const allItems = [
+    ...ADMIN_DASHBOARD_ITEMS,
+    ...ADMIN_CONSENT_ITEMS,
+    ...ADMIN_COMPLIANCE_ITEMS,
+    ...ADMIN_ADMIN_ITEMS,
+    ...CUSTOMER_ITEMS,
+  ]
+
+  const activeItem =
+    session?.role === 'admin'
+      ? mapAdminPathToMenuId(location.pathname)
+      : mapCustomerPathToMenuId(location.pathname)
+
+  const handleSelect = (id: string): void => {
+    const selectedItem = allItems.find((item) => item.id === id)
+    if (selectedItem) {
+      navigate(selectedItem.path)
+    }
+  }
+
+  if (session?.role === 'customer') {
+    return (
+      <CustomerSidebar collapsed={collapsed} activeItem={activeItem} onSelect={handleSelect} />
+    )
+  }
+
+  return <AdminSidebar collapsed={collapsed} activeItem={activeItem} onSelect={handleSelect} />
 }
 
 export default AppSidebar

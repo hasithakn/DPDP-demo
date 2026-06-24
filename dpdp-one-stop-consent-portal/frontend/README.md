@@ -1,115 +1,118 @@
-<!--
- * Copyright (c) 2026, WSO2 LLC. (https://www.wso2.com).
- *
- * WSO2 LLC. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied.  See the License for the
- * specific language governing permissions and limitations
- * under the License.
- -->
+# DPDP One-Stop Consent Portal
 
-# openfgc-portal
+A demo React app for DPDP Act compliance, showing the full consent lifecycle via WSO2's consent management API.
 
-The OpenFGC Portal project is designed to create a comprehensive Consent Management Portal, leveraging the [OpenFGC Consent Management API](https://github.com/wso2/openfgc).
+---
 
-React 19 + TypeScript + Vite app using WSO2 Oxygen UI.
-
-## Requirements
+## Prerequisites
 
 - Node.js 20.19+ (or 22.12+)
-- Corepack enabled
-- pnpm
+- pnpm (`corepack enable && corepack prepare pnpm@10.6.5 --activate`)
+- The **consent API** running on port 3000
 
-## Package Manager
+---
 
-This project uses pnpm.
+## Services Overview
+
+| Service | Port | What it does |
+|---|---|---|
+| Consent API | `3000` | WSO2 consent management API (start this first) |
+| Portal Backend | `3001` | Stores grievances, DPO info, user profiles |
+| Frontend | `5173` | React UI (this app) |
+
+---
+
+## Running the App
+
+### 1. Start the consent API (port 3000)
+
+Follow the consent API repo instructions to start it on port 3000.
+
+### 2. Start the portal backend (port 3001)
+
+See [`../backend/README.md`](../backend/README.md) for details.
 
 ```bash
-corepack enable
-corepack prepare pnpm@10.6.5 --activate
+cd ../backend
+npm install
+node server.js
 ```
 
-If your machine cannot install global Corepack shims due to permission restrictions, use `corepack pnpm` directly.
-
-## Install
+### 3. Start the frontend (port 5173)
 
 ```bash
+# From this directory (frontend/)
 pnpm install
+pnpm dev
 ```
 
-## Environment
+Open [http://localhost:5173](http://localhost:5173)
 
-Create a local `.env` file from `.env.example` before running or building the portal.
+---
 
-| Variable | Description | Example |
-| --- | --- | --- |
-| `VITE_API_BASE_URL` | Required base URL for the OpenFGC Portal backend API. Vite embeds this value at build time. | `http://localhost:8080` |
+## Login
 
-## Scripts
+| Username | Password | Role |
+|---|---|---|
+| `admin` | anything | Admin / DPO view |
+| `john` | anything | Customer view (has demo consents) |
+| any other | anything | Customer view |
+
+No password validation — the password field is for demo appearance only.
+
+You can also **Create an account** from the login page.
+
+---
+
+## Demo Flows
+
+**Admin (login as `admin`):**
+- Dashboard — consent stats at a glance
+- All Consents — browse, filter, and view consent details
+- Grievances — manage customer complaints (from portal backend)
+- Configuration → Elements — create data elements (synced to consent API)
+- Configuration → Purposes — create purposes using existing elements
+- Configuration → DPO & Processors — edit DPO details (synced to portal backend)
+
+**Customer (login as `john` or any username):**
+- My Consents — view active/revoked consents, revoke an active one
+- My Personal Data — view and edit your PII (synced to portal backend)
+- File a Concern — submit a grievance (stored in portal backend)
+- Account → Delete Account — animated account removal flow
+
+---
+
+## Environment Variables
+
+The `.env` file is pre-configured. If you need to change anything:
+
+| Variable | Default | Description |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | Consent management API base URL |
+| `VITE_PORTAL_API_BASE_URL` | `http://localhost:3001` | Portal backend URL |
+
+---
+
+## Dev Commands
 
 ```bash
-pnpm dev
-pnpm lint
-pnpm test
-pnpm test:watch
-pnpm test:coverage
-pnpm build
-pnpm preview
+pnpm dev           # Start dev server
+pnpm build         # Production build
+pnpm test          # Run tests (34 tests)
+pnpm test:watch    # Watch mode
+pnpm lint          # ESLint
 ```
 
-## Testing
-
-Tests are written with [Vitest](https://vitest.dev/) and [React Testing Library](https://testing-library.com/react).
-
-- **Test files**: Located in `src/__tests__/` with `.test.ts`/`.test.tsx` extensions
-- **Setup**: Global setup in `vitest.setup.ts` imports jest-dom matchers
-- **Run tests**: `pnpm test` or `pnpm test:watch` for watch mode
-- **Coverage**: `pnpm test:coverage` generates HTML coverage report in `coverage/`
+---
 
 ## Project Structure
 
-```text
-src/
-├── components/       # Reusable UI components
-├── features/         # Feature-level modules (pages, domains)
-├── hooks/            # Custom React hooks
-├── i18n/             # i18n initialization and locale resources
-├── types/            # TypeScript interfaces and types
-├── utils/            # Utility functions and helpers
-├── __tests__/        # Test files
-├── App.tsx           # Root component
-└── main.tsx          # Entry point
 ```
-
-## Internationalization
-
-This project uses `i18next` and `react-i18next` for UI translations.
-
-- Add locale resources under `src/i18n/resources/<locale>/`.
-- Keep keys grouped by namespace (for example `common`) and feature intent (`app`, `forms`, `buttons`).
-- In components, use `useTranslation` and keys instead of hardcoded user-facing text.
-- Keep accessibility labels and user-visible messages localized as well.
-
-Example:
-
-```tsx
-import { useTranslation } from 'react-i18next'
-
-function Example(): React.JSX.Element {
-  const { t } = useTranslation('common')
-
-  return <h1>{t('app.title')}</h1>
-}
+frontend/          # This React app (Vite + TypeScript + Oxygen UI)
+../backend/        # Express backend (grievances, DPO, users)
+  server.js        # Entry point, runs on port 3001
+  data/            # JSON flat-file storage
+    grievances.json
+    dpo.json
+    users.json
 ```
-
-## CI
-
-GitHub Actions CI runs pnpm-based install, lint, and build checks on every push and pull request on portal/frontend directory.

@@ -45,6 +45,14 @@ function buildHeaders(headers?: HeadersInit): Headers {
     normalizedHeaders.set('Accept', 'application/json')
   }
 
+  // Required by the consent management API for all requests
+  if (!normalizedHeaders.has('org-id')) {
+    normalizedHeaders.set('org-id', 'insurance-org')
+  }
+  if (!normalizedHeaders.has('group-id')) {
+    normalizedHeaders.set('group-id', 'insurance-org')
+  }
+
   return normalizedHeaders
 }
 
@@ -64,7 +72,11 @@ function buildURL(path: string, query?: RequestOptions['query']): string {
 
   const normalizedBase = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  const url = new URL(`${normalizedBase}${normalizedPath}`)
+  // Relative base (e.g. /api/v1 for Vite proxy) needs an absolute origin to construct a valid URL
+  const absoluteBase = normalizedBase.startsWith('/')
+    ? `${window.location.origin}${normalizedBase}`
+    : normalizedBase
+  const url = new URL(`${absoluteBase}${normalizedPath}`)
 
   if (query) {
     Object.entries(query).forEach(([key, value]) => {

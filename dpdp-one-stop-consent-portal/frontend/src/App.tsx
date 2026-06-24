@@ -16,21 +16,68 @@
  * under the License.
  */
 
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import MainLayout from './components/layout/main-layout/MainLayout'
+import { useAuth } from './context/AuthContext'
+import type { UserRole } from './context/AuthContext'
+import LoginPage from './features/auth/LoginPage'
+import RegisterPage from './features/auth/RegisterPage'
 import ConsentDetailsPage from './features/consent-registry/ConsentDetailsPage'
 import ConsentRegistryPage from './features/consent-registry/ConsentRegistryPage'
+import ConfigurationPage from './features/configuration/ConfigurationPage'
+import AccountPage from './features/customer/AccountPage'
+import DeleteAccountPage from './features/customer/DeleteAccountPage'
+import CustomerGrievancesPage from './features/customer/GrievancesPage'
+import MyConsentDetailPage from './features/customer/MyConsentDetailPage'
+import MyConsentsPage from './features/customer/MyConsentsPage'
+import MyDataPage from './features/customer/MyDataPage'
 import DashboardPage from './features/dashboard/DashboardPage'
+import GrievancesPage from './features/grievances/GrievancesPage'
+
+function ProtectedRoute({ requiredRole }: { requiredRole?: UserRole }): React.JSX.Element {
+  const { session } = useAuth()
+
+  if (!session) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (requiredRole && session.role !== requiredRole) {
+    return (
+      <Navigate
+        to={session.role === 'admin' ? '/admin/dashboard' : '/customer/consents'}
+        replace
+      />
+    )
+  }
+
+  return <Outlet />
+}
 
 function App(): React.JSX.Element {
   return (
     <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/consents" element={<ConsentRegistryPage />} />
-        <Route path="/consents/:id" element={<ConsentDetailsPage />} />
-        <Route path="*" element={<Navigate to="/consents" replace />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
+          <Route element={<ProtectedRoute requiredRole="admin" />}>
+            <Route path="/admin/dashboard" element={<DashboardPage />} />
+            <Route path="/admin/consents" element={<ConsentRegistryPage />} />
+            <Route path="/admin/consents/:id" element={<ConsentDetailsPage />} />
+            <Route path="/admin/grievances" element={<GrievancesPage />} />
+            <Route path="/admin/configuration" element={<ConfigurationPage />} />
+          </Route>
+          <Route element={<ProtectedRoute requiredRole="customer" />}>
+            <Route path="/customer/consents" element={<MyConsentsPage />} />
+            <Route path="/customer/consents/:id" element={<MyConsentDetailPage />} />
+            <Route path="/customer/my-data" element={<MyDataPage />} />
+            <Route path="/customer/grievances" element={<CustomerGrievancesPage />} />
+            <Route path="/customer/account" element={<AccountPage />} />
+            <Route path="/customer/account/delete" element={<DeleteAccountPage />} />
+          </Route>
+        </Route>
       </Route>
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
 }

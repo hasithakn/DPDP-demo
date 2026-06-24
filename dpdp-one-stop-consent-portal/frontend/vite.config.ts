@@ -30,6 +30,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    server: {
+      proxy: {
+        '/api/v1': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       setupFiles: './vitest.setup.ts',

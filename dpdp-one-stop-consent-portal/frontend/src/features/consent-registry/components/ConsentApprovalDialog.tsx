@@ -16,7 +16,7 @@
  * under the License.
  */
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   Box,
   Button,
@@ -42,7 +42,7 @@ interface ConsentApprovalDialogProps {
   onConfirm: (selectedOptionalElements: ConsentApprovalSelection[]) => void
 }
 
-function toElementKey(purposeName: string, elementName: string): string {
+function elementKey(purposeName: string, elementName: string): string {
   return `${purposeName}::${elementName}`
 }
 
@@ -56,44 +56,34 @@ function ConsentApprovalDialog({
 }: ConsentApprovalDialogProps): React.JSX.Element {
   const { t } = useTranslation('common')
 
-  const mandatoryElements = useMemo(
-    () =>
-      purposes.flatMap((purpose) =>
-        purpose.elements
-          .filter((element) => element.isMandatory)
-          .map((element) => ({
-            purposeName: purpose.name,
-            elementName: element.name,
-            type: element.type,
-          })),
-      ),
-    [purposes],
-  )
+  // Track toggle state for optional elements: key → boolean
+  const [selected, setSelected] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = {}
+    purposes.forEach((purpose) => {
+      purpose.elements.forEach((el) => {
+        if (!el.isMandatory) {
+          init[elementKey(purpose.name, el.name)] = el.isUserApproved
+        }
+      })
+    })
+    return init
+  })
 
-  const optionalElements = useMemo(
-    () =>
-      purposes.flatMap((purpose) =>
-        purpose.elements
-          .filter((element) => !element.isMandatory)
-          .map((element) => ({
-            purposeName: purpose.name,
-            elementName: element.name,
-            isUserApproved: element.isUserApproved,
-            type: element.type,
-          })),
-      ),
-    [purposes],
-  )
+  const toggle = (key: string): void => {
+    setSelected((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
 
-  const initialOptionalKeys = useMemo(
-    () =>
-      optionalElements
-        .filter((element) => element.isUserApproved)
-        .map((element) => toElementKey(element.purposeName, element.elementName)),
-    [optionalElements],
-  )
-
-  const [selectedOptionalKeys, setSelectedOptionalKeys] = useState<string[]>(initialOptionalKeys)
+  const handleConfirm = (): void => {
+    const selections: ConsentApprovalSelection[] = []
+    purposes.forEach((purpose) => {
+      purpose.elements.forEach((el) => {
+        if (!el.isMandatory && selected[elementKey(purpose.name, el.name)]) {
+          selections.push({ purposeName: purpose.name, elementName: el.name })
+        }
+      })
+    })
+    onConfirm(selections)
+  }
 
   return (
     <Dialog
@@ -109,23 +99,13 @@ function ConsentApprovalDialog({
         }),
       }}
     >
-      <DialogTitle
-        sx={{
-          p: 3,
-          borderBottom: 1,
-          borderColor: 'divider',
-          bgcolor: 'background.default',
-        }}
-      >
+      <DialogTitle sx={{ p: 3, borderBottom: 1, borderColor: 'divider', bgcolor: 'background.default' }}>
         <Stack spacing={1}>
           <Typography variant="h4" fontWeight={700}>
             {t('consentRegistry.modals.approval.title', 'Review & Approve Consent')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {t(
-              'consentRegistry.modals.approval.subtitle',
-              'Please review the consent elements before approval.',
-            )}
+            {t('consentRegistry.modals.approval.subtitle', 'Please review the consent elements before approval.')}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 300 }}>
             {t('consentRegistry.modals.consentId', 'Consent ID')}: {consentId}
@@ -133,148 +113,90 @@ function ConsentApprovalDialog({
         </Stack>
       </DialogTitle>
 
-      <DialogContent sx={{ px: 3, mt: 3, pb: 3 }}>
+      <DialogContent sx={{ px: 3, py: 3 }}>
         {loading ? (
           <Typography variant="body2" color="text.secondary">
             {t('consentRegistry.modals.approval.loading', 'Loading consent details...')}
           </Typography>
+        ) : purposes.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">No purposes defined for this consent.</Typography>
         ) : (
-          <Stack spacing={3} sx={{ mt: 0.5 }}>
-            <Box>
-              <Typography
-                variant="caption"
-                sx={{
-                  display: 'block',
-                  mb: 1.5,
-                  fontWeight: 700,
-                  color: 'primary.main',
-                  letterSpacing: 0.6,
-                  textTransform: 'uppercase',
-                }}
-              >
-                {t('consentRegistry.modals.approval.mandatory', 'Mandatory Elements (Required)')}
-              </Typography>
-              <Stack spacing={1.25}>
-                {mandatoryElements.map((element) => (
-                  <Stack
-                    key={toElementKey(element.purposeName, element.elementName)}
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    sx={{
-                      p: 1.5,
-                      borderRadius: 1,
-                      border: 1,
-                      borderColor: 'divider',
-                      bgcolor: 'background.paper',
-                      gap: 1.5,
-                    }}
-                  >
-                    <Box>
-                      <Typography variant="body2" fontWeight={600}>
-                        {element.elementName}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {element.purposeName}
-                      </Typography>
-                    </Box>
-                    <Chip
-                      size="small"
-                      color="error"
-                      variant="outlined"
-                      label={t('consentRegistry.modals.approval.required', 'Required')}
-                    />
-                  </Stack>
-                ))}
+          <Stack spacing={3}>
+            {purposes.map((purpose, pidx) => (
+              <Box key={purpose.name}>
+                {/* Purpose header */}
+                <Typography
+                  variant="caption"
+                  sx={{
+                    display: 'block',
+                    mb: 1,
+                    fontWeight: 700,
+                    color: 'primary.main',
+                    letterSpacing: 0.6,
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {purpose.name}
+                </Typography>
 
-                {mandatoryElements.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">
-                    {t(
-                      'consentRegistry.modals.approval.noMandatory',
-                      'No mandatory requirements for this consent.',
-                    )}
-                  </Typography>
-                ) : null}
-              </Stack>
-            </Box>
+                <Stack spacing={1}>
+                  {purpose.elements.map((el) => {
+                    const key = elementKey(purpose.name, el.name)
+                    const isMandatory = Boolean(el.isMandatory)
+                    const isChecked = isMandatory || (selected[key] ?? el.isUserApproved)
 
-            {optionalElements.length > 0 ? (
-              <>
-                <Divider />
-
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      display: 'block',
-                      mb: 1.5,
-                      fontWeight: 700,
-                      color: 'primary.main',
-                      letterSpacing: 0.6,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {t('consentRegistry.modals.approval.optional', 'Optional Elements')}
-                  </Typography>
-                  <Stack spacing={1.25}>
-                    {optionalElements.map((element) => {
-                      const key = toElementKey(element.purposeName, element.elementName)
-                      const checked = selectedOptionalKeys.includes(key)
-
-                      return (
-                        <Stack
-                          key={key}
-                          direction="row"
-                          alignItems="center"
-                          justifyContent="space-between"
-                          sx={{
-                            p: 1.5,
-                            borderRadius: 1,
-                            border: 1,
-                            borderColor: checked ? 'primary.main' : 'divider',
-                            bgcolor: 'background.paper',
-                            gap: 1.5,
-                          }}
-                        >
-                          <Box>
-                            <Typography variant="body2" fontWeight={600}>
-                              {element.elementName}
-                            </Typography>
+                    return (
+                      <Stack
+                        key={key}
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        sx={{
+                          p: 1.5,
+                          borderRadius: 1,
+                          border: 1,
+                          borderColor: isChecked ? 'primary.main' : 'divider',
+                          bgcolor: 'background.paper',
+                          gap: 1.5,
+                        }}
+                      >
+                        <Box sx={{ flex: 1 }}>
+                          <Typography variant="body2" fontWeight={600}>
+                            {el.name}
+                          </Typography>
+                          {el.description && (
                             <Typography variant="caption" color="text.secondary">
-                              {element.purposeName}
+                              {el.description}
                             </Typography>
-                          </Box>
-                          <Switch
-                            checked={checked}
-                            onChange={() => {
-                              setSelectedOptionalKeys((previousKeys) => {
-                                if (previousKeys.includes(key)) {
-                                  return previousKeys.filter((existingKey) => existingKey !== key)
-                                }
+                          )}
+                        </Box>
 
-                                return [...previousKeys, key]
-                              })
-                            }}
+                        {isMandatory ? (
+                          <Chip
+                            size="small"
+                            color="error"
+                            variant="outlined"
+                            label={t('consentRegistry.modals.approval.required', 'Required')}
+                          />
+                        ) : (
+                          <Switch
+                            checked={selected[key] ?? el.isUserApproved}
+                            onChange={() => toggle(key)}
                             slotProps={{
                               input: {
-                                'aria-label': t(
-                                  'consentRegistry.modals.approval.toggleWithDetails',
-                                  'Toggle permission for {{elementName}} in {{purposeName}}',
-                                  {
-                                    elementName: element.elementName,
-                                    purposeName: element.purposeName,
-                                  },
-                                ),
+                                'aria-label': `Toggle permission for ${el.name} in ${purpose.name}`,
                               },
                             }}
                           />
-                        </Stack>
-                      )
-                    })}
-                  </Stack>
-                </Box>
-              </>
-            ) : null}
+                        )}
+                      </Stack>
+                    )
+                  })}
+                </Stack>
+
+                {pidx < purposes.length - 1 && <Divider sx={{ mt: 2 }} />}
+              </Box>
+            ))}
           </Stack>
         )}
       </DialogContent>
@@ -298,20 +220,7 @@ function ConsentApprovalDialog({
           fullWidth
           variant="contained"
           disabled={loading}
-          onClick={() => {
-            const selectedOptionalElements: ConsentApprovalSelection[] = optionalElements
-              .filter((element) =>
-                selectedOptionalKeys.includes(
-                  toElementKey(element.purposeName, element.elementName),
-                ),
-              )
-              .map((element) => ({
-                purposeName: element.purposeName,
-                elementName: element.elementName,
-              }))
-
-            onConfirm(selectedOptionalElements)
-          }}
+          onClick={handleConfirm}
         >
           {loading
             ? t('consentRegistry.modals.actions.processing', 'Processing...')

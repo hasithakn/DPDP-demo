@@ -16,16 +16,23 @@
  * under the License.
  */
 
-import { AppShell, Box, ColorSchemeToggle, Header, IconButton } from '@wso2/oxygen-ui'
-import { CircleUserRound } from '@wso2/oxygen-ui-icons-react'
+import { AppShell, Box, Button, ColorSchemeToggle, Header, Typography } from '@wso2/oxygen-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Outlet } from 'react-router-dom'
+import { useNavigate, Outlet } from 'react-router-dom'
+import { useAuth } from '../../../context/AuthContext'
 import AppSidebar from '../sidebar/AppSidebar'
 
 function MainLayout(): React.JSX.Element {
   const { t } = useTranslation('common')
+  const { session, logout } = useAuth()
+  const navigate = useNavigate()
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false)
+
+  const handleLogout = (): void => {
+    logout()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <AppShell collapseOnSelectOnMobile>
@@ -56,9 +63,16 @@ function MainLayout(): React.JSX.Element {
           <Header.Spacer />
           <Header.Actions>
             <ColorSchemeToggle />
-            <IconButton size="medium" aria-label={t('layout.userAvatarAriaLabel')}>
-              <CircleUserRound size={26} />
-            </IconButton>
+            {session ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="body2" color="text.secondary">
+                  {session.username}
+                </Typography>
+                <Button variant="text" size="small" onClick={handleLogout}>
+                  {t('layout.logout')}
+                </Button>
+              </Box>
+            ) : null}
           </Header.Actions>
         </Header>
       </AppShell.Navbar>

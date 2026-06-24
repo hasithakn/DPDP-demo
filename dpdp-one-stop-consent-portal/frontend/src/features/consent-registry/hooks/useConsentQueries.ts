@@ -48,6 +48,7 @@ import {
   toEpochMilliseconds,
   toStartOfDayEpochMilliseconds,
 } from '../../../utils/dateTime'
+import { useAuth } from '../../../context/AuthContext'
 
 interface ConsentListResult {
   rows: ConsentRecord[]
@@ -57,6 +58,7 @@ interface ConsentListResult {
 interface ApproveConsentVariables {
   consentID: string
   selectedOptionalElements: ConsentApprovalSelection[]
+  consentDetail: ConsentDetailAPI
 }
 
 function toListParams(
@@ -73,6 +75,7 @@ function toListParams(
   }
 
   return {
+    userIds: filters.userId.trim() || undefined,
     consentStatuses: filters.status === 'All' ? undefined : statusFilterMap[filters.status],
     consentTypes: filters.consentType.trim() || undefined,
     fromTime: toStartOfDayEpochMilliseconds(filters.startDate),
@@ -91,7 +94,7 @@ function toConsentRow(consent: ConsentDetailAPI): ConsentRecord {
 
   return {
     id: consent.id,
-    clientName: consent.clientId,
+    clientName: consent.clientId ?? consent.groupId ?? 'Org Insurance',
     type: consent.type,
     status: normalizedStatus,
     purposes: consent.purposes.map((purpose) => purpose.name),
@@ -143,8 +146,9 @@ export function useApproveConsentMutation(): UseMutationResult<
     mutationFn: async ({
       consentID,
       selectedOptionalElements,
+      consentDetail,
     }: ApproveConsentVariables): Promise<unknown> =>
-      approveMyConsent(consentID, selectedOptionalElements),
+      approveMyConsent(consentID, consentDetail, selectedOptionalElements),
     onSuccess: async (_data, variables): Promise<void> => {
       await queryClient.invalidateQueries({ queryKey: ['consents'] })
       await queryClient.invalidateQueries({ queryKey: ['consent', variables.consentID] })
@@ -154,9 +158,11 @@ export function useApproveConsentMutation(): UseMutationResult<
 
 export function useRevokeConsentMutation(): UseMutationResult<unknown, Error, string> {
   const queryClient = useQueryClient()
+  const { session } = useAuth()
 
   return useMutation({
-    mutationFn: async (consentID: string): Promise<unknown> => revokeMyConsent(consentID),
+    mutationFn: async (consentID: string): Promise<unknown> =>
+      revokeMyConsent(consentID, session?.username ?? 'user'),
     onSuccess: async (_data, consentID): Promise<void> => {
       await queryClient.invalidateQueries({ queryKey: ['consents'] })
       await queryClient.invalidateQueries({ queryKey: ['consent', consentID] })

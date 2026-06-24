@@ -43,9 +43,11 @@ export interface ConsentRegistryFilters {
   startDate: string
   endDate: string
   consentType: string
+  userId: string
 }
 
 export interface ConsentListQueryParams {
+  userIds?: string
   consentStatuses?: string
   consentTypes?: string
   fromTime?: number
@@ -84,7 +86,8 @@ export interface ConsentAuthorizationResource {
 
 export interface ConsentDetailAPI {
   id: string
-  clientId: string
+  clientId?: string
+  groupId?: string
   type: string
   status: ConsentAPIStatus | string
   createdTime: number

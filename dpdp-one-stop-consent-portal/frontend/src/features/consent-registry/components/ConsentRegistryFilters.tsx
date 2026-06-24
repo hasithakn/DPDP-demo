@@ -135,6 +135,17 @@ function ConsentRegistryFilters({
         </Stack>
 
         <TextField
+          label="User ID"
+          size="small"
+          value={filters.userId}
+          onChange={(event) => {
+            onFilterChange({ ...filters, userId: event.target.value })
+          }}
+          placeholder="Search by user ID..."
+          sx={{ width: { xs: '100%', lg: 'auto' }, minWidth: { lg: 180 } }}
+        />
+
+        <TextField
           label={t('consentRegistry.filters.consentType')}
           size="small"
           value={filters.consentType}

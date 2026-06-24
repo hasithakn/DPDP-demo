@@ -27,9 +27,10 @@ import { apiRequest } from '../../../utils/apiClient'
 export async function fetchMyConsents(
   params: ConsentListQueryParams,
 ): Promise<ConsentSearchResponse> {
-  return apiRequest<ConsentSearchResponse>('/me/consents', {
+  return apiRequest<ConsentSearchResponse>('/consents', {
     method: 'GET',
     query: {
+      userIds: params.userIds,
       consentStatuses: params.consentStatuses,
       consentTypes: params.consentTypes,
       fromTime: params.fromTime,
@@ -41,30 +42,55 @@ export async function fetchMyConsents(
 }
 
 export async function fetchMyConsentByID(consentID: string): Promise<ConsentDetailAPI> {
-  return apiRequest<ConsentDetailAPI>(`/me/consents/${encodeURIComponent(consentID)}`, {
+  return apiRequest<ConsentDetailAPI>(`/consents/${encodeURIComponent(consentID)}`, {
     method: 'GET',
   })
 }
 
 export async function approveMyConsent(
   consentID: string,
+  detail: ConsentDetailAPI,
   selectedOptionalElements: ConsentApprovalSelection[],
 ): Promise<unknown> {
-  return apiRequest<unknown>(`/me/consents/${encodeURIComponent(consentID)}/approve`, {
+  const selectedSet = new Set(
+    selectedOptionalElements.map((s) => `${s.purposeName}::${s.elementName}`),
+  )
+
+  const body = {
+    type: detail.type,
+    validityTime: detail.validityTime ?? 0,
+    recurringIndicator: detail.recurringIndicator ?? false,
+    frequency: detail.frequency ?? 0,
+    purposes: detail.purposes.map((purpose) => ({
+      name: purpose.name,
+      elements: purpose.elements
+        .filter(
+          (el) =>
+            el.isMandatory || selectedSet.has(`${purpose.name}::${el.name}`),
+        )
+        .map((el) => ({ name: el.name, isUserApproved: true, value: {} })),
+    })),
+    authorizations: detail.authorizations?.map((auth) => ({
+      userId: auth.userId,
+      type: auth.type,
+      status: 'APPROVED',
+      resources: auth.resources ?? {},
+    })),
+  }
+
+  return apiRequest<unknown>(`/consents/${encodeURIComponent(consentID)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+export async function revokeMyConsent(consentID: string, actionBy: string): Promise<unknown> {
+  return apiRequest<unknown>(`/consents/${encodeURIComponent(consentID)}/revoke`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(selectedOptionalElements),
-  })
-}
-
-export async function revokeMyConsent(consentID: string): Promise<unknown> {
-  return apiRequest<unknown>(`/me/consents/${encodeURIComponent(consentID)}/revoke`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({}),
+    body: JSON.stringify({ actionBy }),
   })
 }

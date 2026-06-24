@@ -23,8 +23,19 @@ import { BrowserRouter } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { OxygenUIThemeProvider, AcrylicOrangeTheme, CssBaseline } from '@wso2/oxygen-ui'
 import App from './App'
+import { AuthProvider } from './context/AuthContext'
 import i18n from './i18n/i18n'
 import queryClient from './utils/queryClient'
+
+// Force light mode — MUI v7 CssVarsProvider reads 'mui-mode' from localStorage
+// and uses the theme's colorSchemeSelector to set data-color-scheme on <html>.
+// Seeding localStorage prevents dark-mode system preference from overriding.
+try {
+  localStorage.setItem('mui-mode', 'light')
+} catch {
+  // ignore in environments where localStorage is unavailable
+}
+document.documentElement.setAttribute('data-color-scheme', 'light')
 
 const rootElement = document.getElementById('root')
 
@@ -39,7 +50,9 @@ createRoot(rootElement).render(
       <I18nextProvider i18n={i18n}>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
-            <App />
+            <AuthProvider>
+              <App />
+            </AuthProvider>
           </BrowserRouter>
         </QueryClientProvider>
       </I18nextProvider>

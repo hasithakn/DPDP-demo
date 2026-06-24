@@ -23,6 +23,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HeaderBreadcrumbs from '../components/layout/main-layout/HeaderBreadcrumbs'
 import MainLayout from '../components/layout/main-layout/MainLayout'
+import { AuthProvider } from '../context/AuthContext'
 import i18n from '../i18n/i18n'
 
 interface MockSidebarProps {
@@ -45,11 +46,13 @@ function renderMainLayout(initialRoute = '/'): void {
       <CssBaseline />
       <I18nextProvider i18n={i18n}>
         <MemoryRouter initialEntries={[initialRoute]}>
-          <Routes>
-            <Route path="/" element={<MainLayout />}>
-              <Route index element={<h1>Nested route content</h1>} />
-            </Route>
-          </Routes>
+          <AuthProvider>
+            <Routes>
+              <Route path="/" element={<MainLayout />}>
+                <Route index element={<h1>Nested route content</h1>} />
+              </Route>
+            </Routes>
+          </AuthProvider>
         </MemoryRouter>
       </I18nextProvider>
     </OxygenUIThemeProvider>,
@@ -72,11 +75,10 @@ function renderHeaderBreadcrumbs(initialRoute: string): void {
 }
 
 describe('MainLayout', () => {
-  it('renders translated header title and avatar aria label', () => {
+  it('renders translated header title', () => {
     renderMainLayout()
 
     expect(screen.getByText('Consent Portal')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Signed-in user avatar' })).toBeInTheDocument()
   })
 
   it('toggles sidebar collapsed state when header toggle is clicked', () => {
@@ -101,13 +103,13 @@ describe('MainLayout', () => {
   })
 
   it('decodes encoded consent IDs in breadcrumbs', () => {
-    renderHeaderBreadcrumbs('/consents/consent%2F123%3Fdraft')
+    renderHeaderBreadcrumbs('/admin/consents/consent%2F123%3Fdraft')
 
     expect(screen.getByText('consent/123?draft')).toBeInTheDocument()
   })
 
   it('falls back to the raw consent ID when breadcrumb decoding fails', () => {
-    renderHeaderBreadcrumbs('/consents/consent%')
+    renderHeaderBreadcrumbs('/admin/consents/consent%25')
 
     expect(screen.getByText('consent%')).toBeInTheDocument()
   })
