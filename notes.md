@@ -29,7 +29,10 @@ Purpose definitions
     name: 'marketing_via_email',
     display_name : 'Receive Marketing Communications via Email'
     description: 'We will send you personalised insurance offers, policy renewal reminders, and helpful tips on protecting your family — delivered directly to your inbox. You can unsubscribe at any time.',
-    elements: [{ name: 'marketing_via_email', isMandatory: false }]
+
+    name: 'course_enrollment_and_certification',
+    display_name : 'Course Enrolment & Certificate Issuance'
+    description: 'Your name is printed on your certificate. Your date of birth is required to verify age under the DPDP Act. Your email is used for account access and course updates.',
 
 
 Data Processor

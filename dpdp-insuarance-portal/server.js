@@ -7,6 +7,11 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Clean URL aliases (no .html extension needed)
+app.get('/delegate',  (_, res) => res.redirect('/delegate.html'));
+app.get('/quotation', (_, res) => res.redirect('/quotation.html'));
+app.get('/home',      (_, res) => res.redirect('/home.html'));
+
 const OPENFGC_BASE       = process.env.OPENFGC_BASE        || config.openfgcUrl        || 'http://localhost:3000';
 const ORG_ID             = process.env.ORG_ID              || config.orgId             || 'insurance-org';
 const PORT               = process.env.PORT                || config.port              || 3020;
@@ -336,7 +341,7 @@ app.post('/api/consents', async (req, res) => {
     const { userId, purposes, validityTime, expirationTime, authorizations, type } = req.body;
     const expiry = expirationTime || validityTime || (Date.now() + (90 * 24 * 60 * 60 * 1000));
     const payload = {
-      type: type || 'insurance_quotation',
+      type: type || 'insurance',
       expirationTime: expiry,
       recurringIndicator: false,
       dataAccessValidityDuration: 0,
@@ -365,6 +370,7 @@ app.listen(PORT, () => {
   console.log(`  Entry      → http://localhost:${PORT}/`);
   console.log(`  Home       → http://localhost:${PORT}/home.html`);
   console.log(`  Quotation  → http://localhost:${PORT}/quotation.html`);
+  console.log(`  Delegate   → http://localhost:${PORT}/delegate`);
   console.log(`  Account    → http://localhost:${PORT}/account.html`);
   console.log(`  Setup      → http://localhost:${PORT}/setup/`);
   console.log(`\n  Org ID     : ${ORG_ID}`);
