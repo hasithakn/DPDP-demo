@@ -361,7 +361,7 @@ function ConsentDetailsPage(): React.JSX.Element {
       </Box>
 
       <ConsentMetadataCard consentId={id} detail={detail} />
-      <ConsentPurposesSection purposes={detail.purposes} />
+      <ConsentPurposesSection purposes={detail.purposes} consentStatus={detail.status} />
       <ConsentAuthorizationsSection
         authorizations={detail.authorizations ?? []}
         onViewResources={(resources) => {

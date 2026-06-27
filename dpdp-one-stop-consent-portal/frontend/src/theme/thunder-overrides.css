@@ -49,8 +49,39 @@ body {
 
 
 /* ── Sidebar: wider so long labels like "Data Protection Officers" aren't clipped ── */
-.MuiDrawer-docked .MuiDrawer-paper {
-  width: 265px;
+.MuiDrawer-docked .MuiDrawer-paper,
+.MuiDrawer-permanent .MuiDrawer-paper {
+  width: 299px !important;
+}
+
+/* ── Buttons: Thunder blue ────────────────────────────────────────────────
+   Target ALL contained buttons first (covers both MUI v5 compound class
+   MuiButton-containedPrimary and MUI v7 separate MuiButton-colorPrimary).
+   Non-primary variants (success, error, warning) are restored below.      */
+html body .MuiButton-root.MuiButton-contained:not(:disabled) {
+  background: #3688ff !important;
+  color: #ffffff !important;
+}
+html body .MuiButton-root.MuiButton-contained:not(:disabled):hover {
+  background: #2d78e0 !important;
+}
+
+/* Restore semantic colours for non-primary contained buttons */
+html body .MuiButton-root.MuiButton-contained.MuiButton-colorSuccess:not(:disabled),
+html body .MuiButton-root.MuiButton-contained.MuiButton-containedSuccess:not(:disabled) {
+  background: var(--oxygen-palette-success-main, #10b981) !important;
+}
+html body .MuiButton-root.MuiButton-contained.MuiButton-colorError:not(:disabled),
+html body .MuiButton-root.MuiButton-contained.MuiButton-containedError:not(:disabled) {
+  background: var(--oxygen-palette-error-main, #ef4444) !important;
+}
+html body .MuiButton-root.MuiButton-contained.MuiButton-colorWarning:not(:disabled),
+html body .MuiButton-root.MuiButton-contained.MuiButton-containedWarning:not(:disabled) {
+  background: var(--oxygen-palette-warning-main, #f59e0b) !important;
+}
+html body .MuiButton-root.MuiButton-contained.MuiButton-colorInfo:not(:disabled),
+html body .MuiButton-root.MuiButton-contained.MuiButton-containedInfo:not(:disabled) {
+  background: var(--oxygen-palette-info-main, #3b82f6) !important;
 }
 
 /* ── Active sidebar item: blue tint ── */

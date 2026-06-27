@@ -63,7 +63,7 @@ function MainLayout(): React.JSX.Element {
   }
 
   return (
-    <AppShell collapseOnSelectOnMobile>
+    <AppShell collapseOnSelectOnMobile sidebarWidth={299}>
       <AppShell.Navbar>
         <Header>
           <Header.Toggle

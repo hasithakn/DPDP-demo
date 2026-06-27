@@ -363,7 +363,7 @@ function ConsentRegistryTable({
                             label={t(
                               `consentRegistry.status.${getConsentStatusLabelKey(row.status)}`,
                             )}
-                            variant="outlined"
+                            variant="filled"
                           />
                         </ListingTable.Cell>
                         <ListingTable.Cell sx={{ width: CONSENT_REGISTRY_COLUMN_WIDTHS.updated }}>

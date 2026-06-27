@@ -230,7 +230,7 @@ function MyConsentDetailPage(): React.JSX.Element {
       </Box>
 
       <ConsentMetadataCard consentId={id} detail={detail} />
-      <ConsentPurposesSection purposes={detail.purposes} />
+      <ConsentPurposesSection purposes={detail.purposes} consentStatus={detail.status} />
 
       {isDelegation && detail.authorizations && (
         <DelegationCard authorizations={detail.authorizations} />

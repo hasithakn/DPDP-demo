@@ -105,7 +105,7 @@ app.get('/api/logs', (_, res) => {
 });
 
 app.get('/api/config', (_, res) => {
-  res.json({ companyName: config.companyName, orgId: ORG_ID, consentPortalUrl: CONSENT_PORTAL_URL });
+  res.json({ companyName: config.companyName, orgId: ORG_ID, consentPortalUrl: CONSENT_PORTAL_URL, enableMinorFlow: config.enableMinorFlow !== false });
 });
 
 // Store PII for a user in the one-stop portal backend
@@ -333,10 +333,11 @@ app.post('/api/setup/create', async (_, res) => {
 // Create consent record after quotation form submission
 app.post('/api/consents', async (req, res) => {
   try {
-    const { userId, purposes, validityTime, authorizations, type } = req.body;
+    const { userId, purposes, validityTime, expirationTime, authorizations, type } = req.body;
+    const expiry = expirationTime || validityTime || (Date.now() + (90 * 24 * 60 * 60 * 1000));
     const payload = {
       type: type || 'insurance_quotation',
-      validityTime: validityTime || (Date.now() + (90 * 24 * 60 * 60 * 1000)),
+      expirationTime: expiry,
       recurringIndicator: false,
       dataAccessValidityDuration: 0,
       frequency: 0,

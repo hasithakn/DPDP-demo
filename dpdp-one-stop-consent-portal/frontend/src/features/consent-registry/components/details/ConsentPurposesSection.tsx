@@ -43,6 +43,7 @@ import { getPurposeDisplayName, getElementDisplayName } from '../../../../utils/
 
 interface ConsentPurposesSectionProps {
   purposes: ConsentPurposeItem[]
+  consentStatus?: string
 }
 
 const PURPOSE_ELEMENTS_COLUMN_WIDTHS = {
@@ -62,8 +63,9 @@ function truncateElementName(elementName: string, maxLength: number): string {
   return `${elementName.slice(0, Math.max(maxLength - 3, 1))}...`
 }
 
-function ConsentPurposesSection({ purposes }: ConsentPurposesSectionProps): React.JSX.Element {
+function ConsentPurposesSection({ purposes, consentStatus }: ConsentPurposesSectionProps): React.JSX.Element {
   const { t } = useTranslation('common')
+  const isActive = consentStatus?.toUpperCase() === 'ACTIVE'
 
   return (
     <Card sx={{ boxShadow: 1 }}>
@@ -78,7 +80,7 @@ function ConsentPurposesSection({ purposes }: ConsentPurposesSectionProps): Reac
       <Divider />
       <CardContent sx={{ p: 2 }}>
         {purposes.map((purpose) => {
-          const approved = purpose.elements.filter((element) => element.isUserApproved).length
+          const approved = purpose.elements.filter((element) => element.isUserApproved ?? isActive).length
           const total = purpose.elements.length
 
           return (
@@ -154,7 +156,9 @@ function ConsentPurposesSection({ purposes }: ConsentPurposesSectionProps): Reac
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {purpose.elements.map((element) => (
+                      {purpose.elements.map((element) => {
+                        const elementApproved = element.isUserApproved ?? isActive
+                        return (
                         <TableRow key={element.name}>
                           <TableCell sx={{ width: PURPOSE_ELEMENTS_COLUMN_WIDTHS.element }}>
                             <Tooltip
@@ -179,7 +183,7 @@ function ConsentPurposesSection({ purposes }: ConsentPurposesSectionProps): Reac
                             </Tooltip>
                           </TableCell>
                           <TableCell>
-                            {element.isUserApproved ? (
+                            {elementApproved ? (
                               <Box
                                 role="img"
                                 aria-label={t('consentRegistry.details.approved', 'Approved')}
@@ -214,7 +218,8 @@ function ConsentPurposesSection({ purposes }: ConsentPurposesSectionProps): Reac
                           </TableCell>
                           <TableCell>{element.description ?? '-'}</TableCell>
                         </TableRow>
-                      ))}
+                        )
+                      })}
                     </TableBody>
                   </Table>
                 </TableContainer>

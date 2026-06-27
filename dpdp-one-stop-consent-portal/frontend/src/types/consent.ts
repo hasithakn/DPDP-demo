@@ -93,6 +93,7 @@ export interface ConsentDetailAPI {
   createdTime: number
   updatedTime: number
   validityTime?: number
+  expirationTime?: number
   recurringIndicator?: boolean
   frequency?: number
   dataAccessValidityDuration?: number

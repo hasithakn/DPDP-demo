@@ -4,5 +4,6 @@
   "openfgcUrl": "http://127.0.0.1:3000",
   "consentPortalUrl": "http://localhost:5173",
   "portalBackendUrl": "http://localhost:3001",
-  "port": 3020
+  "port": 3020,
+  "enableMinorFlow": false
 }

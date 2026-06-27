@@ -58,7 +58,7 @@ export async function approveMyConsent(
 
   const body = {
     type: detail.type,
-    validityTime: detail.validityTime ?? 0,
+    expirationTime: detail.expirationTime ?? detail.validityTime ?? 0,
     recurringIndicator: detail.recurringIndicator ?? false,
     frequency: detail.frequency ?? 0,
     purposes: detail.purposes.map((purpose) => ({

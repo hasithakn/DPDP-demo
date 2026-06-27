@@ -99,7 +99,7 @@ function toConsentRow(consent: ConsentDetailAPI): ConsentRecord {
     status: normalizedStatus,
     purposes: consent.purposes.map((purpose) => purpose.name),
     updatedAt: new Date(toEpochMilliseconds(consent.updatedTime) ?? 0).toISOString(),
-    expirationTime: consent.validityTime ?? 0,
+    expirationTime: consent.expirationTime ?? consent.validityTime ?? 0,
     canRevoke: isConsentRevokableStatus(normalizedStatus),
     canApprove: isConsentApprovableStatus(normalizedStatus),
   }

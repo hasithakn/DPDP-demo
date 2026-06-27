@@ -47,13 +47,26 @@ if (!rootElement) {
 
 // Keep button colour overrides last in <head> so they beat Emotion's
 // lazily-injected !important gradient rule on every page navigation.
+// Covers both MUI v5 (MuiButton-containedPrimary) and v7 (MuiButton-colorPrimary).
 const THUNDER_BUTTON_CSS = `
-  .MuiButton-containedPrimary:not(:disabled) {
+  .MuiButton-root.MuiButton-contained:not(:disabled) {
     background: #3688ff !important;
     color: #ffffff !important;
   }
-  .MuiButton-containedPrimary:not(:disabled):hover {
+  .MuiButton-root.MuiButton-contained:not(:disabled):hover {
     background: #2d78e0 !important;
+  }
+  .MuiButton-root.MuiButton-contained.MuiButton-colorSuccess:not(:disabled),
+  .MuiButton-root.MuiButton-contained.MuiButton-containedSuccess:not(:disabled) {
+    background: #10b981 !important;
+  }
+  .MuiButton-root.MuiButton-contained.MuiButton-colorError:not(:disabled),
+  .MuiButton-root.MuiButton-contained.MuiButton-containedError:not(:disabled) {
+    background: #ef4444 !important;
+  }
+  .MuiButton-root.MuiButton-contained.MuiButton-colorWarning:not(:disabled),
+  .MuiButton-root.MuiButton-contained.MuiButton-containedWarning:not(:disabled) {
+    background: #f59e0b !important;
   }
 `
 function ensureButtonOverride(): void {
@@ -67,11 +80,21 @@ function ensureButtonOverride(): void {
 }
 
 ensureButtonOverride()
+
+// Re-inject after each batch of Emotion style insertions (RAF defers until
+// after all of Emotion's synchronous insertions finish for the current render).
+let rafPending = false
 new MutationObserver((mutations) => {
-  const newExternal = mutations
+  const hasNewExternal = mutations
     .flatMap((m) => Array.from(m.addedNodes))
     .some((n) => n instanceof HTMLStyleElement && n.id !== 'thunder-button-override')
-  if (newExternal) ensureButtonOverride()
+  if (hasNewExternal && !rafPending) {
+    rafPending = true
+    requestAnimationFrame(() => {
+      rafPending = false
+      ensureButtonOverride()
+    })
+  }
 }).observe(document.head, { childList: true })
 
 createRoot(rootElement).render(

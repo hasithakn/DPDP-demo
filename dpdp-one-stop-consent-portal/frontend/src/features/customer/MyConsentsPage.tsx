@@ -320,7 +320,7 @@ function MyConsentsPage(): React.JSX.Element {
                               size="small"
                               color={getConsentStatusChipColor(row.status)}
                               label={t(`consentRegistry.status.${getConsentStatusLabelKey(row.status)}`)}
-                              variant="outlined"
+                              variant="filled"
                             />
                           </ListingTable.Cell>
                           <ListingTable.Cell>

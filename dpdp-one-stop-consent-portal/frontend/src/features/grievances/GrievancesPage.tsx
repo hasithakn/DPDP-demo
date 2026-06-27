@@ -58,7 +58,7 @@ function getStatusChipColor(
 ): 'warning' | 'info' | 'success' | 'default' {
   switch (status) {
     case 'Open':
-      return 'warning'
+      return 'default'
     case 'In Progress':
       return 'info'
     case 'Resolved':

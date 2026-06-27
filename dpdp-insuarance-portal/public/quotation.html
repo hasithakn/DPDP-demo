@@ -525,14 +525,15 @@
   <div class="footer-links">
     <a href="#">Privacy Policy</a>
     <a href="#">Terms</a>
-    <a href="setup/" style="opacity:.5">System Setup</a>
   </div>
 </footer>
 
 <script>
   var purposeData = {};
+  var MINOR_FLOW_ENABLED = false; // set from /api/config; default off
 
   function onAgeInput() {
+    if (!MINOR_FLOW_ENABLED) return;
     var age = parseInt(document.getElementById('field-age').value, 10);
     var isMinor = !isNaN(age) && age < 18;
     document.getElementById('guardian-section').style.display = isMinor ? 'block' : 'none';
@@ -606,7 +607,7 @@
     var ageRaw  = document.getElementById('field-age').value.trim();
     var age     = parseInt(ageRaw, 10);
     var email   = document.getElementById('field-email').value.trim();
-    var isMinor = !isNaN(age) && age < 18;
+    var isMinor = MINOR_FLOW_ENABLED && !isNaN(age) && age < 18;
 
     var ok = true;
     showError('field-name', 'err-name', !name);
@@ -649,12 +650,11 @@
     var email         = document.getElementById('field-email').value.trim();
     var wantsMarketing= document.getElementById('consent-marketing').checked;
     var durationMs    = parseInt(document.querySelector('input[name="consent-duration"]:checked').value, 10);
-    var validityTime  = Date.now() + durationMs;
-    var isMinor       = parseInt(age, 10) < 18;
+    var expirationTime = Date.now() + durationMs;
+    var isMinor       = MINOR_FLOW_ENABLED && parseInt(age, 10) < 18;
     var guardianEmail = isMinor ? document.getElementById('field-guardian-email').value.trim() : null;
 
-    // Build authorizations based on age
-    // Delegated consent uses CREATED so it waits for guardian approval before activating
+    // Build authorizations; minor flow creates delegated consent awaiting guardian approval
     var authorizations = isMinor
       ? [
           { userId: guardianEmail, type: 'delegate',         status: 'CREATED', resources: {} },
@@ -689,7 +689,7 @@
 
       var r1 = await postConsent({
         userId: email,
-        validityTime: validityTime,
+        expirationTime: expirationTime,
         authorizations: authorizations,
         purposes: purposes
       });
@@ -848,6 +848,11 @@
       document.title = 'Get a Quotation — ' + name;
       if (cfg.consentPortalUrl) {
         document.getElementById('consent-portal-link').href = cfg.consentPortalUrl;
+      }
+      // Show guardian section only when minor flow is enabled in config.json
+      MINOR_FLOW_ENABLED = Boolean(cfg.enableMinorFlow);
+      if (!MINOR_FLOW_ENABLED) {
+        document.getElementById('guardian-section').style.display = 'none';
       }
     }).catch(function() {});
   }

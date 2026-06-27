@@ -21,4 +21,17 @@
 // via CSS variables in src/theme/thunder-overrides.css instead.
 import { AcrylicOrangeTheme } from '@wso2/oxygen-ui'
 
+// Patch gradient.primary so the theme's own MuiButton styleOverride generates
+// blue instead of orange.  Must run before any React render, so the Emotion
+// style that is injected uses #3688ff directly.
+try {
+  const t = AcrylicOrangeTheme as Record<string, unknown>
+  const gradient = t.gradient as Record<string, string> | undefined
+  if (gradient) {
+    gradient.primary = '#3688ff'
+  }
+} catch {
+  // frozen object — CSS overrides in thunder-overrides.css will handle it
+}
+
 export default AcrylicOrangeTheme

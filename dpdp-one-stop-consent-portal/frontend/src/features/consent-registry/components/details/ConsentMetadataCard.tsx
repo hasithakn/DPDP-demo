@@ -90,11 +90,16 @@ function ConsentMetadataCard({ consentId, detail }: ConsentMetadataCardProps): R
   const hasFrequency = detail.frequency != null && detail.frequency !== 0
   const hasDuration =
     detail.dataAccessValidityDuration != null && detail.dataAccessValidityDuration !== 0
-  const hasValidityTime = detail.validityTime != null && detail.validityTime !== 0
+  const expiryTimestamp = detail.expirationTime ?? detail.validityTime
+  const hasValidityTime = expiryTimestamp != null && expiryTimestamp !== 0
   const durationDisplay = getDurationDisplayParts(detail.dataAccessValidityDuration)
   const durationUnitLabel = durationDisplay
     ? t(getDurationUnitLabelKey(durationDisplay.unit, durationDisplay.value === 1))
     : ''
+
+  const isTerminated = ['REVOKED', 'EXPIRED', 'SYS_REVOKED', 'SYS_EXPIRED'].includes(
+    detail.status.toUpperCase(),
+  )
 
   return (
     <Card sx={{ boxShadow: 1 }}>
@@ -112,7 +117,7 @@ function ConsentMetadataCard({ consentId, detail }: ConsentMetadataCardProps): R
               label={t(`consentRegistry.status.${getConsentStatusLabelKey(detail.status)}`)}
               color={getConsentStatusChipColor(detail.status)}
               size="small"
-              variant="outlined"
+              variant="filled"
             />
             <Chip label={detail.type} color="default" size="small" variant="outlined" />
           </Stack>
@@ -164,27 +169,17 @@ function ConsentMetadataCard({ consentId, detail }: ConsentMetadataCardProps): R
               {t('consentRegistry.details.validUntil', 'Valid Until')}
             </Typography>
             <Typography variant="body2" fontWeight={500}>
-              <Box
-                component="span"
-                sx={{ color: hasValidityTime ? 'text.primary' : 'text.disabled' }}
-              >
-                {hasValidityTime
-                  ? formatEpochTimestamp(detail.validityTime)
-                  : t('consentRegistry.table.notApplicable', 'Not applicable')}
-              </Box>
-            </Typography>
-          </Box>
-          <Box>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              fontWeight={700}
-              sx={{ display: 'block', mb: 1, textTransform: 'uppercase', letterSpacing: 0.5 }}
-            >
-              {t('consentRegistry.details.clientId', 'Client ID')}
-            </Typography>
-            <Typography variant="body2" fontWeight={500}>
-              {detail.clientId}
+              {isTerminated ? (
+                <Box component="span" sx={{ color: 'text.disabled' }}>
+                  {t('consentRegistry.table.notApplicable', 'Not applicable')}
+                </Box>
+              ) : hasValidityTime ? (
+                formatEpochTimestamp(expiryTimestamp)
+              ) : (
+                <Box component="span" sx={{ color: 'text.secondary' }}>
+                  Indefinite
+                </Box>
+              )}
             </Typography>
           </Box>
           <Box>
