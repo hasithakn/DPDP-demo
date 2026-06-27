@@ -22,9 +22,13 @@ import { useAuth } from './context/AuthContext'
 import type { UserRole } from './context/AuthContext'
 import LoginPage from './features/auth/LoginPage'
 import RegisterPage from './features/auth/RegisterPage'
+import AdminAccountPage from './features/admin/AdminAccountPage'
 import ConsentDetailsPage from './features/consent-registry/ConsentDetailsPage'
 import ConsentRegistryPage from './features/consent-registry/ConsentRegistryPage'
-import ConfigurationPage from './features/configuration/ConfigurationPage'
+import ElementsPage from './features/configuration/ElementsPage'
+import PurposesPage from './features/configuration/PurposesPage'
+import DPOPage from './features/configuration/DPOPage'
+import ProcessorsPage from './features/configuration/ProcessorsPage'
 import AccountPage from './features/customer/AccountPage'
 import DeleteAccountPage from './features/customer/DeleteAccountPage'
 import CustomerGrievancesPage from './features/customer/GrievancesPage'
@@ -65,7 +69,11 @@ function App(): React.JSX.Element {
             <Route path="/admin/consents" element={<ConsentRegistryPage />} />
             <Route path="/admin/consents/:id" element={<ConsentDetailsPage />} />
             <Route path="/admin/grievances" element={<GrievancesPage />} />
-            <Route path="/admin/configuration" element={<ConfigurationPage />} />
+            <Route path="/admin/account" element={<AdminAccountPage />} />
+            <Route path="/admin/elements" element={<ElementsPage />} />
+            <Route path="/admin/purposes" element={<PurposesPage />} />
+            <Route path="/admin/dpo" element={<DPOPage />} />
+            <Route path="/admin/processors" element={<ProcessorsPage />} />
           </Route>
           <Route element={<ProtectedRoute requiredRole="customer" />}>
             <Route path="/customer/consents" element={<MyConsentsPage />} />

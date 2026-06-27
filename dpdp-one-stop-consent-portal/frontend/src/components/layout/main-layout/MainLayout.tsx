@@ -16,8 +16,21 @@
  * under the License.
  */
 
-import { AppShell, Box, Button, ColorSchemeToggle, Header, Typography } from '@wso2/oxygen-ui'
+import {
+  AppShell,
+  Box,
+  Button,
+  ColorSchemeToggle,
+  Divider,
+  Header,
+  ListItemIcon,
+  Menu,
+  MenuItem,
+  Typography,
+} from '@wso2/oxygen-ui'
+import { ChevronDown, Database, LogOut, Settings, User } from '@wso2/oxygen-ui-icons-react'
 import { useState } from 'react'
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
@@ -28,10 +41,25 @@ function MainLayout(): React.JSX.Element {
   const { session, logout } = useAuth()
   const navigate = useNavigate()
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false)
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+
+  const handleMenuOpen = (event: MouseEvent<HTMLElement>): void => {
+    setMenuAnchor(event.currentTarget)
+  }
+
+  const handleMenuClose = (): void => {
+    setMenuAnchor(null)
+  }
 
   const handleLogout = (): void => {
+    handleMenuClose()
     logout()
     navigate('/login', { replace: true })
+  }
+
+  const handleNavigate = (path: string): void => {
+    handleMenuClose()
+    navigate(path)
   }
 
   return (
@@ -64,14 +92,75 @@ function MainLayout(): React.JSX.Element {
           <Header.Actions>
             <ColorSchemeToggle />
             {session ? (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Typography variant="body2" color="text.secondary">
+              <>
+                <Button
+                  variant="text"
+                  size="small"
+                  onClick={handleMenuOpen}
+                  endIcon={<ChevronDown size={14} />}
+                  sx={{ textTransform: 'none' }}
+                >
                   {session.username}
-                </Typography>
-                <Button variant="text" size="small" onClick={handleLogout}>
-                  {t('layout.logout')}
                 </Button>
-              </Box>
+
+                <Menu
+                  anchorEl={menuAnchor}
+                  open={Boolean(menuAnchor)}
+                  onClose={handleMenuClose}
+                  transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                  anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+                  PaperProps={{ sx: { minWidth: 220, mt: 0.5 } }}
+                >
+                  {/* User info header */}
+                  <Box sx={{ px: 2, py: 1.5 }}>
+                    <Typography variant="subtitle2" fontWeight={600}>
+                      {session.username}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {session.role === 'admin' ? 'Administrator' : 'Data Principal'}
+                    </Typography>
+                  </Box>
+
+                  <Divider />
+
+                  {session.role === 'customer' && (
+                    <>
+                      <MenuItem onClick={() => handleNavigate('/customer/my-data')}>
+                        <ListItemIcon>
+                          <Database size={16} />
+                        </ListItemIcon>
+                        {t('layout.myPersonalData')}
+                      </MenuItem>
+                      <MenuItem onClick={() => handleNavigate('/customer/account')}>
+                        <ListItemIcon>
+                          <Settings size={16} />
+                        </ListItemIcon>
+                        {t('layout.account')}
+                      </MenuItem>
+                      <Divider />
+                    </>
+                  )}
+
+                  {session.role === 'admin' && (
+                    <>
+                      <MenuItem onClick={() => handleNavigate('/admin/account')}>
+                        <ListItemIcon>
+                          <User size={16} />
+                        </ListItemIcon>
+                        {t('layout.adminProfile')}
+                      </MenuItem>
+                      <Divider />
+                    </>
+                  )}
+
+                  <MenuItem onClick={handleLogout}>
+                    <ListItemIcon>
+                      <LogOut size={16} />
+                    </ListItemIcon>
+                    {t('layout.logout')}
+                  </MenuItem>
+                </Menu>
+              </>
             ) : null}
           </Header.Actions>
         </Header>

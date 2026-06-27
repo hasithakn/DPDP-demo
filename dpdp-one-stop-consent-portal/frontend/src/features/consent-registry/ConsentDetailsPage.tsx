@@ -38,6 +38,8 @@ import ConsentAuthorizationsSection from './components/details/ConsentAuthorizat
 import ConsentMetadataCard from './components/details/ConsentMetadataCard'
 import ConsentPurposesSection from './components/details/ConsentPurposesSection'
 import ConsentResourcesModal from './components/details/ConsentResourcesModal'
+import ConsentHistoryModal from './components/ConsentHistoryModal'
+import { Lock } from '@wso2/oxygen-ui-icons-react'
 import {
   useApproveConsentMutation,
   useConsentDetailQuery,
@@ -76,8 +78,10 @@ const AUDIT_EVENT_LABELS: Record<string, string> = {
 
 function AuditHistorySection({
   detail,
+  onViewFullHistory,
 }: {
   detail: import('../../types/consent').ConsentDetailAPI
+  onViewFullHistory?: () => void
 }): React.JSX.Element {
   const { t } = useTranslation('common')
   const events = buildAuditEvents(detail)
@@ -94,6 +98,13 @@ function AuditHistorySection({
               — {t('auditHistory.immutabilityNote')}
             </Typography>
           </Stack>
+        }
+        action={
+          onViewFullHistory ? (
+            <Button size="small" variant="outlined" startIcon={<Lock size={14} />} onClick={onViewFullHistory}>
+              View Full History
+            </Button>
+          ) : undefined
         }
         sx={{ pb: 0 }}
       />
@@ -257,6 +268,7 @@ function ConsentDetailsPage(): React.JSX.Element {
   const [approvalDialogOpen, setApprovalDialogOpen] = useState<boolean>(false)
   const [revocationDialogOpen, setRevocationDialogOpen] = useState<boolean>(false)
   const [resourcesModalOpen, setResourcesModalOpen] = useState<boolean>(false)
+  const [historyModalOpen, setHistoryModalOpen] = useState<boolean>(false)
   const [selectedResourcesJson, setSelectedResourcesJson] = useState<string>('')
 
   if (!id) {
@@ -361,12 +373,18 @@ function ConsentDetailsPage(): React.JSX.Element {
       <ConsentResourcesModal
         open={resourcesModalOpen}
         resourcesJson={selectedResourcesJson}
-        onClose={() => {
-          setResourcesModalOpen(false)
-        }}
+        onClose={() => setResourcesModalOpen(false)}
       />
 
-      <AuditHistorySection detail={detail} />
+      {historyModalOpen && (
+        <ConsentHistoryModal
+          open={historyModalOpen}
+          consent={detail}
+          onClose={() => setHistoryModalOpen(false)}
+        />
+      )}
+
+      <AuditHistorySection detail={detail} onViewFullHistory={() => setHistoryModalOpen(true)} />
 
       <ConsentApprovalDialog
         key={`approval-${id}-${String(approvalDialogOpen)}`}

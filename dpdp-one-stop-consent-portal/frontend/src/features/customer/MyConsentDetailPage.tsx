@@ -36,6 +36,7 @@ import ConsentRevocationDialog from '../consent-registry/components/ConsentRevoc
 import ConsentApprovalDialog from '../consent-registry/components/ConsentApprovalDialog'
 import ConsentMetadataCard from '../consent-registry/components/details/ConsentMetadataCard'
 import ConsentPurposesSection from '../consent-registry/components/details/ConsentPurposesSection'
+import ConsentHistoryModal from '../consent-registry/components/ConsentHistoryModal'
 import {
   useConsentDetailQuery,
   useRevokeConsentMutation,
@@ -133,6 +134,7 @@ function MyConsentDetailPage(): React.JSX.Element {
   const approveMutation = useApproveConsentMutation()
   const [revokeDialogOpen, setRevokeDialogOpen] = useState(false)
   const [approveDialogOpen, setApproveDialogOpen] = useState(false)
+  const [historyModalOpen, setHistoryModalOpen] = useState(false)
 
   if (!id) {
     return (
@@ -246,6 +248,11 @@ function MyConsentDetailPage(): React.JSX.Element {
               </Typography>
             </Stack>
           }
+          action={
+            <Button size="small" variant="outlined" onClick={() => setHistoryModalOpen(true)}>
+              🔒 View Full History
+            </Button>
+          }
           sx={{ pb: 0 }}
         />
         <Divider sx={{ mt: 2 }} />
@@ -321,6 +328,14 @@ function MyConsentDetailPage(): React.JSX.Element {
           )
         }}
       />
+
+      {historyModalOpen && (
+        <ConsentHistoryModal
+          open={historyModalOpen}
+          consent={detail}
+          onClose={() => setHistoryModalOpen(false)}
+        />
+      )}
     </Box>
   )
 }

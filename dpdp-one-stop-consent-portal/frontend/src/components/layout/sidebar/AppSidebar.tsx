@@ -20,10 +20,12 @@ import { Sidebar } from '@wso2/oxygen-ui'
 import {
   House,
   MessageCircle,
-  Settings,
   ShieldCheck,
-  User,
   Inbox,
+  Tag,
+  Target,
+  UserCheck,
+  Server,
 } from '@wso2/oxygen-ui-icons-react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -69,10 +71,28 @@ const ADMIN_COMPLIANCE_ITEMS: SidebarItem[] = [
 
 const ADMIN_ADMIN_ITEMS: SidebarItem[] = [
   {
-    id: 'admin-configuration',
-    labelKey: 'sidebar.configuration',
-    path: '/admin/configuration',
-    icon: <Settings size={18} />,
+    id: 'admin-elements',
+    labelKey: 'sidebar.consentElements',
+    path: '/admin/elements',
+    icon: <Tag size={18} />,
+  },
+  {
+    id: 'admin-purposes',
+    labelKey: 'sidebar.consentPurposes',
+    path: '/admin/purposes',
+    icon: <Target size={18} />,
+  },
+  {
+    id: 'admin-dpo',
+    labelKey: 'sidebar.dataProtectionOfficers',
+    path: '/admin/dpo',
+    icon: <UserCheck size={18} />,
+  },
+  {
+    id: 'admin-processors',
+    labelKey: 'sidebar.dataProcessors',
+    path: '/admin/processors',
+    icon: <Server size={18} />,
   },
 ]
 
@@ -84,37 +104,26 @@ const CUSTOMER_ITEMS: SidebarItem[] = [
     icon: <ShieldCheck size={18} />,
   },
   {
-    id: 'customer-my-data',
-    labelKey: 'sidebar.myData',
-    path: '/customer/my-data',
-    icon: <User size={18} />,
-  },
-  {
     id: 'customer-grievances',
     labelKey: 'sidebar.myGrievances',
     path: '/customer/grievances',
     icon: <Inbox size={18} />,
-  },
-  {
-    id: 'customer-account',
-    labelKey: 'sidebar.account',
-    path: '/customer/account',
-    icon: <Settings size={18} />,
   },
 ]
 
 function mapAdminPathToMenuId(pathname: string): string {
   if (pathname.startsWith('/admin/consents')) return 'admin-all-consents'
   if (pathname.startsWith('/admin/grievances')) return 'admin-grievances'
-  if (pathname.startsWith('/admin/configuration')) return 'admin-configuration'
+  if (pathname.startsWith('/admin/elements')) return 'admin-elements'
+  if (pathname.startsWith('/admin/purposes')) return 'admin-purposes'
+  if (pathname.startsWith('/admin/dpo')) return 'admin-dpo'
+  if (pathname.startsWith('/admin/processors')) return 'admin-processors'
   return 'admin-dashboard'
 }
 
 function mapCustomerPathToMenuId(pathname: string): string {
   if (pathname.startsWith('/customer/consents')) return 'customer-consents'
-  if (pathname.startsWith('/customer/my-data')) return 'customer-my-data'
   if (pathname.startsWith('/customer/grievances')) return 'customer-grievances'
-  if (pathname.startsWith('/customer/account')) return 'customer-account'
   return 'customer-consents'
 }
 

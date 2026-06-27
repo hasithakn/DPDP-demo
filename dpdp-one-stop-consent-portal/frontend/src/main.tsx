@@ -21,11 +21,13 @@ import { createRoot } from 'react-dom/client'
 import { I18nextProvider } from 'react-i18next'
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { OxygenUIThemeProvider, AcrylicOrangeTheme, CssBaseline } from '@wso2/oxygen-ui'
+import { OxygenUIThemeProvider, CssBaseline } from '@wso2/oxygen-ui'
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
 import i18n from './i18n/i18n'
 import queryClient from './utils/queryClient'
+import ThunderTheme from './theme/thunderTheme'
+import './theme/thunder-overrides.css'
 
 // Force light mode — MUI v7 CssVarsProvider reads 'mui-mode' from localStorage
 // and uses the theme's colorSchemeSelector to set data-color-scheme on <html>.
@@ -43,9 +45,38 @@ if (!rootElement) {
   throw new Error('Root element not found. Check index.html for <div id="root">.')
 }
 
+// Keep button colour overrides last in <head> so they beat Emotion's
+// lazily-injected !important gradient rule on every page navigation.
+const THUNDER_BUTTON_CSS = `
+  .MuiButton-containedPrimary:not(:disabled) {
+    background: #3688ff !important;
+    color: #ffffff !important;
+  }
+  .MuiButton-containedPrimary:not(:disabled):hover {
+    background: #2d78e0 !important;
+  }
+`
+function ensureButtonOverride(): void {
+  let el = document.getElementById('thunder-button-override') as HTMLStyleElement | null
+  if (!el) {
+    el = document.createElement('style')
+    el.id = 'thunder-button-override'
+    el.textContent = THUNDER_BUTTON_CSS
+  }
+  document.head.appendChild(el)
+}
+
+ensureButtonOverride()
+new MutationObserver((mutations) => {
+  const newExternal = mutations
+    .flatMap((m) => Array.from(m.addedNodes))
+    .some((n) => n instanceof HTMLStyleElement && n.id !== 'thunder-button-override')
+  if (newExternal) ensureButtonOverride()
+}).observe(document.head, { childList: true })
+
 createRoot(rootElement).render(
   <StrictMode>
-    <OxygenUIThemeProvider theme={AcrylicOrangeTheme}>
+    <OxygenUIThemeProvider theme={ThunderTheme}>
       <CssBaseline />
       <I18nextProvider i18n={i18n}>
         <QueryClientProvider client={queryClient}>

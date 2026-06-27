@@ -1,0 +1,68 @@
+/*
+ * Thunder ID colour palette overrides.
+ * Oxygen UI uses --oxygen-* CSS variables with data-color-scheme selector.
+ * Source: https://github.com/thunder-id/thunderid DefaultTheme.ts
+ */
+
+:root,
+html[data-color-scheme="light"] {
+  /* ── Page background: very light blue-gray (Thunder ID day look) ── */
+  --oxygen-palette-background-default: #eef2f8;
+  --oxygen-palette-background-paper: #ffffff;
+
+  /* ── Primary — Thunder electric blue ── */
+  --oxygen-palette-primary-main: #3688ff;
+  --oxygen-palette-primary-dark: #2d78e0;
+  --oxygen-palette-primary-light: #6ba8f5;
+  --oxygen-palette-primary-contrastText: #ffffff;
+  --oxygen-palette-primary-mainChannel: 54 136 255;
+  --oxygen-palette-primary-darkChannel: 45 120 224;
+  --oxygen-palette-primary-lightChannel: 107 168 245;
+
+  /* ── Secondary — Thunder teal ── */
+  --oxygen-palette-secondary-main: #5498b4;
+  --oxygen-palette-secondary-dark: #2d8eac;
+  --oxygen-palette-secondary-light: #85cde3;
+  --oxygen-palette-secondary-contrastText: #ffffff;
+
+  /* ── Success ── */
+  --oxygen-palette-success-main: #10b981;
+  --oxygen-palette-success-dark: #059669;
+  --oxygen-palette-success-light: #34d399;
+  --oxygen-palette-success-contrastText: #ffffff;
+}
+
+/* ── Page background ── */
+body {
+  background-color: #eef2f8;
+  /* subtle ambient blue glow matching Thunder ID light mode */
+  background-image:
+    radial-gradient(circle at 65% 30%, rgb(0 127 242 / 6%) 10%, transparent 55%),
+    radial-gradient(circle at 15% 60%, rgb(0 213 255 / 8%) 1%, transparent 45%);
+  background-attachment: fixed;
+}
+
+/* ── Sidebar & cards: white paper on blue background ── */
+.MuiPaper-root {
+  background-color: #ffffff !important;
+}
+
+
+/* ── Sidebar: wider so long labels like "Data Protection Officers" aren't clipped ── */
+.MuiDrawer-docked .MuiDrawer-paper {
+  width: 265px;
+}
+
+/* ── Active sidebar item: blue tint ── */
+.MuiListItemButton-root.Mui-selected {
+  background-color: rgba(54, 136, 255, 0.09) !important;
+  color: #3688ff !important;
+}
+
+.MuiListItemButton-root.Mui-selected .MuiListItemIcon-root {
+  color: #3688ff !important;
+}
+
+.MuiListItemButton-root.Mui-selected:hover {
+  background-color: rgba(54, 136, 255, 0.15) !important;
+}
