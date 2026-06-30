@@ -34,6 +34,6 @@ Purpose definitions
 
 Data Processor
     TargetFlow Marketing Solutions
-    https://targetflow.com/webhooks/
+    https://mock.com/webhooks/
 
 Incorrect Data

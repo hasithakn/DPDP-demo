@@ -56,20 +56,32 @@ interface AuditEvent {
 }
 
 function buildAuditEvents(detail: import('../../types/consent').ConsentDetailAPI): AuditEvent[] {
-  const events: AuditEvent[] = []
-  const actor = detail.authorizations?.[0]?.userId ?? 'system'
+  const fallbackActor = detail.authorizations?.[0]?.userId ?? 'system'
 
-  events.push({ status: 'CREATED', timestamp: detail.createdTime, actor })
+  if (detail.statusHistory && detail.statusHistory.length > 0) {
+    const sorted = [...detail.statusHistory]
+      .sort((a, b) => a.actionTime - b.actionTime)
+      .map((entry) => ({
+        status: entry.currentStatus.toUpperCase(),
+        timestamp: entry.actionTime,
+        actor: entry.actionBy ?? fallbackActor,
+      }))
 
-  // For consents that passed through ACTIVE before reaching terminal state
+    // CONSENT_STATUS_AUDIT records transitions only — prepend CREATED if absent
+    if (sorted[0].status !== 'CREATED') {
+      sorted.unshift({ status: 'CREATED', timestamp: detail.createdTime, actor: fallbackActor })
+    }
+    return sorted
+  }
+
+  // Fallback: synthesise from current state when API does not return history
+  const events: AuditEvent[] = [{ status: 'CREATED', timestamp: detail.createdTime, actor: fallbackActor }]
   if (detail.status === 'REVOKED' || detail.status === 'EXPIRED') {
-    events.push({ status: 'ACTIVE', timestamp: detail.createdTime, actor })
+    events.push({ status: 'ACTIVE', timestamp: detail.createdTime, actor: fallbackActor })
   }
-
   if (detail.status !== 'CREATED') {
-    events.push({ status: detail.status.toUpperCase(), timestamp: detail.updatedTime, actor })
+    events.push({ status: detail.status.toUpperCase(), timestamp: detail.updatedTime, actor: fallbackActor })
   }
-
   return events
 }
 
@@ -402,7 +414,7 @@ function ConsentDetailsPage(): React.JSX.Element {
         }}
         onConfirm={(selectedOptionalElements) => {
           approveMutation.mutate(
-            { consentID: id, selectedOptionalElements },
+            { consentID: id, selectedOptionalElements, consentDetail: detail },
             {
               onSuccess: () => {
                 setApprovalDialogOpen(false)

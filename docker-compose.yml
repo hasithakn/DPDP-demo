@@ -1,0 +1,90 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: openfgc_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - demo
+
+  openfgc:
+    build:
+      context: ./openfgc
+    environment:
+      OPENFGC_DB_HOSTNAME: mysql
+      OPENFGC_DB_PORT: 3306
+      OPENFGC_DB_NAME: openfgc_db
+      OPENFGC_DB_USER: root
+      OPENFGC_DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    networks:
+      - demo
+
+  portal-backend:
+    build:
+      context: ./dpdp-one-stop-consent-portal/backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_NAME: portal_db
+      CONSENT_API_BASE: http://openfgc:3000/api/v1
+      ORG_ID: insurance-org
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    networks:
+      - demo
+
+  insurance-portal:
+    build:
+      context: ./dpdp-insuarance-portal
+    environment:
+      OPENFGC_BASE: http://openfgc:3000
+      PORTAL_BACKEND_URL: http://portal-backend:3001
+      CONSENT_PORTAL_URL: http://localhost:5173
+      ORG_ID: insurance-org
+    depends_on:
+      - openfgc
+      - portal-backend
+    ports:
+      - "3020:3020"
+    networks:
+      - demo
+
+  portal-frontend:
+    build:
+      context: ./dpdp-one-stop-consent-portal/frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_PORTAL_API_BASE_URL: http://localhost:3001
+    depends_on:
+      - openfgc
+      - portal-backend
+    ports:
+      - "5173:80"
+    networks:
+      - demo
+
+networks:
+  demo:
+    driver: bridge
+
+volumes:
+  mysql_data:

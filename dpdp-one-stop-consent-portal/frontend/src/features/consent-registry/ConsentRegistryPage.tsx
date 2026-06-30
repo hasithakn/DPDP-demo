@@ -247,6 +247,7 @@ function ConsentRegistryPage(): React.JSX.Element {
                 {
                   consentID: selectedApprovalConsentID,
                   selectedOptionalElements,
+                  consentDetail: selectedApprovalConsentQuery.data!,
                 },
                 {
                   onSuccess: () => {

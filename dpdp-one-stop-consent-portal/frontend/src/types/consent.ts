@@ -84,6 +84,14 @@ export interface ConsentAuthorizationResource {
   resources?: unknown
 }
 
+export interface ConsentStatusAudit {
+  currentStatus: string
+  previousStatus?: string | null
+  actionTime: number
+  actionBy?: string | null
+  reason?: string | null
+}
+
 export interface ConsentDetailAPI {
   id: string
   clientId?: string
@@ -99,6 +107,7 @@ export interface ConsentDetailAPI {
   dataAccessValidityDuration?: number
   purposes: ConsentPurposeItem[]
   authorizations?: ConsentAuthorizationResource[]
+  statusHistory?: ConsentStatusAudit[]
 }
 
 export interface ConsentSearchMetadata {

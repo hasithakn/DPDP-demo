@@ -81,12 +81,6 @@ function getDaysRemaining(deadline: string): number {
   return Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / 86400000))
 }
 
-function addDays(days: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() + days)
-  return d.toLocaleDateString(undefined, { dateStyle: 'long' })
-}
-
 // ---------------------------------------------------------------------------
 // Complaint card (same layout as admin grievances card)
 // ---------------------------------------------------------------------------

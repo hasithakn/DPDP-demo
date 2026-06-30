@@ -44,6 +44,7 @@ export async function fetchMyConsents(
 export async function fetchMyConsentByID(consentID: string): Promise<ConsentDetailAPI> {
   return apiRequest<ConsentDetailAPI>(`/consents/${encodeURIComponent(consentID)}`, {
     method: 'GET',
+    query: { includeStatusHistory: 'true' },
   })
 }
 

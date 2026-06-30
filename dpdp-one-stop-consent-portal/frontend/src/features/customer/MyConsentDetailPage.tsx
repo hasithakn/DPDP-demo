@@ -175,15 +175,31 @@ function MyConsentDetailPage(): React.JSX.Element {
   const isDelegation = isDelegationConsent(detail.authorizations)
   const actor = detail.authorizations?.[0]?.userId ?? 'you'
 
-  const auditEvents = [
-    { status: 'CREATED', timestamp: detail.createdTime, actor },
-    ...(detail.status === 'REVOKED' || detail.status === 'EXPIRED'
-      ? [{ status: 'ACTIVE', timestamp: detail.createdTime, actor }]
-      : []),
-    ...(detail.status !== 'CREATED'
-      ? [{ status: detail.status.toUpperCase(), timestamp: detail.updatedTime, actor }]
-      : []),
-  ]
+  const auditEvents = (() => {
+    if (detail.statusHistory && detail.statusHistory.length > 0) {
+      const sorted = [...detail.statusHistory]
+        .sort((a, b) => a.actionTime - b.actionTime)
+        .map((entry) => ({
+          status: entry.currentStatus.toUpperCase(),
+          timestamp: entry.actionTime,
+          actor: entry.actionBy ?? actor,
+        }))
+      // CONSENT_STATUS_AUDIT records transitions only — prepend CREATED if absent
+      if (sorted[0].status !== 'CREATED') {
+        sorted.unshift({ status: 'CREATED', timestamp: detail.createdTime, actor })
+      }
+      return sorted
+    }
+    return [
+      { status: 'CREATED', timestamp: detail.createdTime, actor },
+      ...(detail.status === 'REVOKED' || detail.status === 'EXPIRED'
+        ? [{ status: 'ACTIVE', timestamp: detail.createdTime, actor }]
+        : []),
+      ...(detail.status !== 'CREATED'
+        ? [{ status: detail.status.toUpperCase(), timestamp: detail.updatedTime, actor }]
+        : []),
+    ]
+  })()
 
   return (
     <Box component="main" sx={{ p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>

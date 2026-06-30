@@ -25,7 +25,7 @@ import { AcrylicOrangeTheme } from '@wso2/oxygen-ui'
 // blue instead of orange.  Must run before any React render, so the Emotion
 // style that is injected uses #3688ff directly.
 try {
-  const t = AcrylicOrangeTheme as Record<string, unknown>
+  const t = AcrylicOrangeTheme as unknown as Record<string, unknown>
   const gradient = t.gradient as Record<string, string> | undefined
   if (gradient) {
     gradient.primary = '#3688ff'
