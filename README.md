@@ -9,9 +9,7 @@ Consent management demo under India's Digital Personal Data Protection (DPDP) Ac
 ## Run
 
 ```bash
-./start.sh          # build images + start (first run ~3–5 min)
-./start.sh build    # build images only
-./start.sh start    # start already-built containers
+./start.sh run      # build and start (first run ~3–5 min)
 ./start.sh stop     # stop and delete all containers + data
 ```
 
