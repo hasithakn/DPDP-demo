@@ -61,6 +61,11 @@ function buildAuditEvents(detail: import('../../types/consent').ConsentDetailAPI
 
   events.push({ status: 'CREATED', timestamp: detail.createdTime, actor })
 
+  // For consents that passed through ACTIVE before reaching terminal state
+  if (detail.status === 'REVOKED' || detail.status === 'EXPIRED') {
+    events.push({ status: 'ACTIVE', timestamp: detail.createdTime, actor })
+  }
+
   if (detail.status !== 'CREATED') {
     events.push({ status: detail.status.toUpperCase(), timestamp: detail.updatedTime, actor })
   }

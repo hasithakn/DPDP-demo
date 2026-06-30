@@ -5,6 +5,8 @@ const { v4: uuidv4 } = require('uuid')
 
 const app = express()
 const PORT = process.env.PORT || 3001
+const CONSENT_API_BASE = process.env.CONSENT_API_BASE || 'http://localhost:3000/api/v1'
+const ORG_ID = process.env.ORG_ID || 'insurance-org'
 const db = new Database('./portal.db')
 
 app.use(cors())
@@ -316,15 +318,14 @@ app.delete('/api/users/:username', async (req, res) => {
   })()
 
   // Best-effort consent anonymisation (async, external API)
-  const consentBase = 'http://localhost:3000/api/v1'
   const apiHeaders = {
-    'org-id': 'insurance-org',
-    'group-id': 'insurance-org',
+    'org-id': ORG_ID,
+    'group-id': ORG_ID,
     'Content-Type': 'application/json',
   }
   try {
     const listResp = await fetch(
-      `${consentBase}/consents?userIds=${encodeURIComponent(username)}&limit=100`,
+      `${CONSENT_API_BASE}/consents?userIds=${encodeURIComponent(username)}&limit=100`,
       { headers: apiHeaders }
     )
     if (listResp.ok) {
@@ -333,42 +334,48 @@ app.delete('/api/users/:username', async (req, res) => {
       for (const consent of consents) {
         try {
           const detailResp = await fetch(
-            `${consentBase}/consents/${encodeURIComponent(consent.id)}`,
+            `${CONSENT_API_BASE}/consents/${encodeURIComponent(consent.id)}`,
             { headers: apiHeaders }
           )
           if (!detailResp.ok) continue
           const detail = await detailResp.json()
           const body = {
             type: detail.type,
-            validityTime: detail.validityTime ?? 0,
+            expirationTime: detail.expirationTime ?? detail.validityTime ?? 0,
             recurringIndicator: detail.recurringIndicator ?? false,
+            dataAccessValidityDuration: detail.dataAccessValidityDuration ?? 0,
             frequency: detail.frequency ?? 0,
             purposes: (detail.purposes ?? []).map(p => ({
               name: p.name,
               elements: (p.elements ?? []).map(el => ({
                 name: el.name,
-                isUserApproved: el.isUserApproved,
+                isUserApproved: el.isUserApproved ?? true,
                 value: el.value ?? {},
               })),
             })),
-            authorizations: (detail.authorizations ?? []).map(auth => ({
-              userId: auth.userId === username ? anonymousId : auth.userId,
-              type: auth.type,
-              status: auth.status,
-              resources: auth.resources ?? {},
-            })),
+            authorizations: (detail.authorizations ?? []).map(auth => {
+              const rawStatus = (auth.status ?? '').toUpperCase()
+              const safeStatus = rawStatus.startsWith('SYS_') ? 'REJECTED' : auth.status
+              return {
+                userId: auth.userId === username ? anonymousId : auth.userId,
+                type: auth.type,
+                status: safeStatus,
+                resources: auth.resources ?? {},
+              }
+            }),
           }
           await fetch(
-            `${consentBase}/consents/${encodeURIComponent(consent.id)}`,
+            `${CONSENT_API_BASE}/consents/${encodeURIComponent(consent.id)}`,
             { method: 'PUT', headers: apiHeaders, body: JSON.stringify(body) }
           )
+          console.log(`[Anonymise] Consent ${consent.id} anonymised for user ${username}`)
         } catch (e) {
-          console.warn(`Could not anonymise consent ${consent.id}:`, e.message)
+          console.warn(`[Anonymise] Could not anonymise consent ${consent.id}:`, e.message)
         }
       }
     }
   } catch (e) {
-    console.warn('Consent API unreachable during anonymisation:', e.message)
+    console.warn('[Anonymise] Consent API unreachable during anonymisation:', e.message)
   }
 
   res.json({ anonymousId })

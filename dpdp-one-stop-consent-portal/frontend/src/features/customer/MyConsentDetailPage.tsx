@@ -177,6 +177,9 @@ function MyConsentDetailPage(): React.JSX.Element {
 
   const auditEvents = [
     { status: 'CREATED', timestamp: detail.createdTime, actor },
+    ...(detail.status === 'REVOKED' || detail.status === 'EXPIRED'
+      ? [{ status: 'ACTIVE', timestamp: detail.createdTime, actor }]
+      : []),
     ...(detail.status !== 'CREATED'
       ? [{ status: detail.status.toUpperCase(), timestamp: detail.updatedTime, actor }]
       : []),
