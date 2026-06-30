@@ -29,7 +29,7 @@ Login at http://localhost:5173 — no registration needed.
 | Username | Access |
 |---|---|
 | `admin` | Admin / DPO view |
-| anything else | Customer view (auto-created on first login) |
+| anything else | Customer view |
 
 ---
 
@@ -43,11 +43,3 @@ Login at http://localhost:5173 — no registration needed.
 6. **Customer** → Profile → Delete Account — anonymises all consent data
 
 ---
-
-## Purge Data (fresh demo without rebuild)
-
-```bash
-./scripts/purge-data.sh
-```
-
-Wipes all consents, users, and grievances. Keeps containers running. Default admin and DPO are re-seeded automatically.

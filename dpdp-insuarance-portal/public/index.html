@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demo Portal — Life Insurance Provider</title>
+<title>DPDP Demo</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
     --primary: #1e3a5f;
-    --primary-dark: #132540;
     --primary-light: #e8f0fc;
     --accent: #c8963a;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
     --bg: #f5f7fa;
     --card: #ffffff;
     --text: #1e293b;
@@ -24,186 +25,231 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-  }
-  header {
-    background: var(--primary);
-    padding: 0 64px;
-    height: 64px;
-    display: flex; align-items: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.2);
-  }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .brand-logo {
-    width: 40px; height: 40px; border-radius: 10px;
-    background: var(--accent); display: flex; align-items: center;
-    justify-content: center; font-size: 22px;
-  }
-  .brand-name { font-size: 18px; font-weight: 700; color: #fff; }
-  .brand-tagline { font-size: 12px; color: rgba(255,255,255,.6); margin-top: 1px; }
-
-  main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 60px 24px;
+    padding: 56px 24px 72px;
+    gap: 40px;
   }
 
-  .portal-heading {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-  .portal-eyebrow {
-    display: inline-block;
-    background: var(--primary-light); color: var(--primary);
-    font-size: 11px; font-weight: 700; letter-spacing: 1px;
-    text-transform: uppercase; padding: 4px 14px; border-radius: 20px;
-    margin-bottom: 16px;
-  }
-  .portal-heading h1 {
-    font-size: 32px; font-weight: 800; color: var(--primary); margin-bottom: 10px;
-  }
-  .portal-heading p {
-    font-size: 15px; color: var(--muted); max-width: 480px; line-height: 1.65;
-  }
+  h1 { font-size: 26px; font-weight: 800; color: var(--primary); }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
+  /* ── Cards ── */
   .portal-cards {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
     max-width: 860px;
     width: 100%;
   }
-
   .portal-card {
     background: var(--card);
     border: 2px solid var(--border);
-    border-radius: 20px;
-    padding: 40px 36px;
+    border-radius: 18px;
+    padding: 28px 24px;
     text-decoration: none;
     color: var(--text);
-    transition: border-color .2s, box-shadow .2s, transform .15s;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    transition: border-color .18s, box-shadow .18s, transform .15s;
+    display: flex; flex-direction: column; gap: 10px;
   }
-  .portal-card:hover {
-    border-color: var(--primary);
-    box-shadow: 0 12px 32px rgba(30,58,95,.12);
-    transform: translateY(-3px);
-  }
-  .portal-card.admin:hover { border-color: var(--accent); }
+  .portal-card:hover { box-shadow: 0 10px 28px rgba(30,58,95,.1); transform: translateY(-2px); }
+  .portal-card.insurance:hover { border-color: var(--primary); }
+  .portal-card.consent:hover   { border-color: var(--accent); }
+  .portal-card.delegate:hover  { border-color: var(--teal); }
 
-  .card-icon {
-    width: 60px; height: 60px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px; flex-shrink: 0;
-  }
-  .portal-card.insurance .card-icon { background: var(--primary-light); }
-  .portal-card.admin .card-icon { background: #fff8e1; }
-
-  .card-label {
-    font-size: 10px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 1px; margin-bottom: 2px;
-  }
-  .portal-card.insurance .card-label { color: var(--primary); }
-  .portal-card.admin .card-label { color: var(--accent); }
-
-  .card-title {
-    font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 8px;
-  }
-  .card-desc {
-    font-size: 13px; color: var(--muted); line-height: 1.65;
-  }
-
-  .card-arrow {
-    margin-top: auto;
-    padding-top: 20px;
-    font-size: 13px; font-weight: 700;
-    display: flex; align-items: center; gap: 6px;
-    transition: gap .2s;
-  }
+  .card-icon { font-size: 28px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .card-desc  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .card-arrow { font-size: 12px; font-weight: 700; margin-top: auto; padding-top: 14px; }
   .portal-card.insurance .card-arrow { color: var(--primary); }
-  .portal-card.admin .card-arrow { color: var(--accent); }
-  .portal-card:hover .card-arrow { gap: 10px; }
+  .portal-card.consent   .card-arrow { color: var(--accent); }
+  .portal-card.delegate  .card-arrow { color: var(--teal); }
 
-  footer {
-    background: var(--primary-dark);
-    padding: 20px 64px;
-    display: flex; align-items: center; justify-content: space-between;
+  /* ── Credentials ── */
+  .creds-box {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 22px;
+    max-width: 860px;
+    width: 100%;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--muted);
   }
-  .footer-brand { font-size: 12px; color: rgba(255,255,255,.4); }
+  .creds-username {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    background: var(--primary-light); color: var(--primary);
+    padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  }
+
+  /* ── Reference sections ── */
+  .ref-section { max-width: 860px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .ref-section-title {
+    font-size: 11px; font-weight: 700; color: var(--primary);
+    text-transform: uppercase; letter-spacing: 1px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  }
+  .ref-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 16px 20px;
+  }
+  .ref-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .ref-name {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px; font-weight: 600; color: var(--primary);
+    background: var(--primary-light); padding: 2px 8px; border-radius: 5px;
+    display: inline-block; margin-bottom: 3px;
+  }
+  .ref-display { font-size: 13px; font-weight: 700; color: var(--text); }
+  .ref-desc {
+    font-size: 12px; color: var(--muted); line-height: 1.65;
+    overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .ref-desc.expanded { display: block; -webkit-line-clamp: unset; }
+  .ref-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .ref-btn {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 7px;
+    border: 1.5px solid var(--border); background: var(--bg);
+    color: var(--muted); cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .ref-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .ref-btn.copied { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+  .badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .badge.mandatory { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+  .badge.optional  { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-logo">🛡️</div>
-    <div>
-      <div class="brand-name" id="company-name">Life Insurance Provider</div>
-      <div class="brand-tagline">Protecting Families Since 1985</div>
-    </div>
-  </div>
-</header>
-
-<main>
-  <div class="portal-heading">
-    <span class="portal-eyebrow">DPDP Demo</span>
-    <h1>Select a View</h1>
-    <p>Choose a portal to begin. The insurance portal shows consent at the point of a quote; the One-Stop Portal is where customers and admins manage consent lifecycle.</p>
+  <div style="text-align:center;">
+    <h1>DPDP Demo</h1>
+    <p class="sub">Digital Personal Data Protection Act — Demo Environment</p>
   </div>
 
-  <div class="portal-cards" style="grid-template-columns:1fr 1fr 1fr; max-width:1100px;">
-
+  <!-- Cards -->
+  <div class="portal-cards">
     <a href="/home.html" class="portal-card insurance">
       <div class="card-icon">🏠</div>
-      <div>
-        <div class="card-label">Scene 1 · Insurance Portal</div>
-        <div class="card-title">Customer Journey</div>
-        <div class="card-desc">Get a personalised quotation, grant consent, log in to view quotation status and manage your account.</div>
-      </div>
-      <div class="card-arrow">Go to Insurance Portal →</div>
+      <div class="card-title">Insurance Portal</div>
+      <div class="card-desc">Customer quote flow with consent at point of data collection.</div>
+      <div class="card-arrow">Open →</div>
     </a>
 
-    <a id="admin-portal-link" href="http://localhost:5173" target="_blank" class="portal-card admin">
+    <a id="consent-portal-link" href="http://localhost:5173" target="_blank" class="portal-card consent">
       <div class="card-icon">🔐</div>
-      <div>
-        <div class="card-label">Scene 0 · One-Stop Portal</div>
-        <div class="card-title">Admin / DPO View</div>
-        <div class="card-desc">Configure consent elements, purposes, DPO contacts, and data processors. View all consents and manage grievances.</div>
-      </div>
-      <div class="card-arrow">Go to Admin Portal →</div>
+      <div class="card-title">One-Stop Consent Portal</div>
+      <div class="card-desc">Centralised consent management. Login as <strong>admin</strong> for Admin / DPO view.</div>
+      <div class="card-arrow">Open →</div>
     </a>
 
-    <a id="customer-portal-link" href="http://localhost:5173" target="_blank" class="portal-card insurance" style="border-color:var(--accent);">
-      <div class="card-icon">👤</div>
-      <div>
-        <div class="card-label">Scene 5 · One-Stop Portal</div>
-        <div class="card-title">Customer View</div>
-        <div class="card-desc">View and manage your own consents, file a concern, update personal data, or delete your account.</div>
-      </div>
-      <div class="card-arrow" style="color:var(--accent);">Go to Customer Portal →</div>
+    <a href="/delegate.html" class="portal-card delegate">
+      <div class="card-icon">🎓</div>
+      <div class="card-title">LearnPath Portal</div>
+      <div class="card-desc">Delegated consent demo — guardian authorises on behalf of a minor.</div>
+      <div class="card-arrow">Open →</div>
     </a>
+  </div>
+
+  <!-- Credentials -->
+  <div class="creds-box">
+    <span>Consent Portal login:</span>
+    <span class="creds-username">admin</span>
+    <span>→ Admin / DPO view &nbsp;·&nbsp; any other username → Customer view</span>
+  </div>
+
+  <!-- Data Elements -->
+  <div class="ref-section">
+    <div class="ref-section-title">Data Elements</div>
+
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div><div class="ref-name">name</div><div class="ref-display">Full Name</div></div>
+        <span class="badge mandatory">Mandatory</span>
+      </div>
+      <div class="ref-desc" id="desc-name">The full name of the insurance applicant.</div>
+    </div>
+
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div><div class="ref-name">email</div><div class="ref-display">Email Address</div></div>
+        <span class="badge mandatory">Mandatory</span>
+      </div>
+      <div class="ref-desc" id="desc-email">Email address used to send your quote and policy documents.</div>
+    </div>
+
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div><div class="ref-name">age</div><div class="ref-display">Age</div></div>
+        <span class="badge mandatory">Mandatory</span>
+      </div>
+      <div class="ref-desc" id="desc-age">Age used to calculate your insurance premium.</div>
+    </div>
 
   </div>
-</main>
 
-<footer>
-  <span class="footer-brand" id="footer-company">Life Insurance Provider &copy; 2025</span>
-</footer>
+  <!-- Purposes -->
+  <div class="ref-section">
+    <div class="ref-section-title">Consent Purposes</div>
+
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div><div class="ref-name">create_custom_insurance_policy</div><div class="ref-display">Create Custom Insurance Policy</div></div>
+        <span class="badge mandatory">Mandatory</span>
+      </div>
+      <div class="ref-desc" id="desc-p1">We collect your full name, email address, and age to design a personalised life insurance plan tailored to your specific needs. Your age enables us to calculate an accurate premium based on your risk profile. Your contact details ensure we can deliver your policy documents, send renewal notices, and reach you if we need to discuss your coverage. Your name is used to personalise your policy agreement.</div>
+      <div class="ref-actions">
+        <button class="ref-btn" onclick="toggleDesc('desc-p1',this)">▼ See more</button>
+        <button class="ref-btn" onclick="copyText('desc-p1',this)">⎘ Copy</button>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div><div class="ref-name">marketing_via_email</div><div class="ref-display">Receive Marketing Communications via Email</div></div>
+        <span class="badge optional">Optional</span>
+      </div>
+      <div class="ref-desc" id="desc-p2">We will send you personalised insurance offers, policy renewal reminders, and helpful tips on protecting your family — delivered directly to your inbox. You can unsubscribe at any time.</div>
+      <div class="ref-actions">
+        <button class="ref-btn" onclick="toggleDesc('desc-p2',this)">▼ See more</button>
+        <button class="ref-btn" onclick="copyText('desc-p2',this)">⎘ Copy</button>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div><div class="ref-name">course_enrollment_and_certification</div><div class="ref-display">Course Enrolment &amp; Certificate Issuance</div></div>
+        <span class="badge optional">Optional</span>
+      </div>
+      <div class="ref-desc" id="desc-p3">Your name is printed on your certificate. Your date of birth is required to verify age under the DPDP Act. Your email is used for account access and course updates.</div>
+      <div class="ref-actions">
+        <button class="ref-btn" onclick="toggleDesc('desc-p3',this)">▼ See more</button>
+        <button class="ref-btn" onclick="copyText('desc-p3',this)">⎘ Copy</button>
+      </div>
+    </div>
+
+  </div>
 
 <script>
-  fetch('/api/config').then(function(r) { return r.json(); }).then(function(cfg) {
-    var name = cfg.companyName || 'Life Insurance Provider';
-    document.getElementById('company-name').textContent = name;
-    document.getElementById('footer-company').textContent = name + ' © 2025';
-    document.title = 'DPDP Demo — ' + name;
+  fetch('/api/config').then(r => r.json()).then(cfg => {
     var base = cfg.consentPortalUrl || 'http://localhost:5173';
-    document.getElementById('admin-portal-link').href    = base + '/admin/dashboard';
-    document.getElementById('customer-portal-link').href = base + '/customer/consents';
-  }).catch(function() {});
+    document.getElementById('consent-portal-link').href = base;
+  }).catch(() => {});
+
+  function toggleDesc(id, btn) {
+    var el = document.getElementById(id);
+    var expanded = el.classList.toggle('expanded');
+    btn.textContent = expanded ? '▲ See less' : '▼ See more';
+  }
+  function copyText(id, btn) {
+    navigator.clipboard.writeText(document.getElementById(id).textContent.trim()).then(() => {
+      btn.textContent = '✓ Copied'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '⎘ Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
 </script>
 </body>
 </html>
