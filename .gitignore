@@ -5,7 +5,6 @@ coverage
 *.log
 .DS_Store
 *.local
-.env
 .env.*.local
 dpdp-insuarance-portal/.insurance.pid
 videos
