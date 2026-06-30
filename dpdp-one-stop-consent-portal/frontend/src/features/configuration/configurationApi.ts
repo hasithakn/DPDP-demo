@@ -50,6 +50,8 @@ export interface DataProcessor {
   name: string
   type: string
   callbackUrl: string
+  callbackSecret: string
+  signedPayloads: boolean
   status: string
 }
 
@@ -128,14 +130,18 @@ export function fetchProcessors(): Promise<DataProcessor[]> {
   return portalRequest<DataProcessor[]>('/api/processors')
 }
 
-export function addProcessor(data: { name: string; callbackUrl: string }): Promise<DataProcessor> {
+export interface ProcessorFormData {
+  name: string
+  callbackUrl: string
+  callbackSecret: string
+  signedPayloads: boolean
+}
+
+export function addProcessor(data: ProcessorFormData): Promise<DataProcessor> {
   return portalRequest<DataProcessor>('/api/processors', { method: 'POST', body: JSON.stringify(data) })
 }
 
-export function updateProcessor(
-  id: string,
-  data: { name: string; callbackUrl: string },
-): Promise<DataProcessor> {
+export function updateProcessor(id: string, data: ProcessorFormData): Promise<DataProcessor> {
   return portalRequest<DataProcessor>(`/api/processors/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data),

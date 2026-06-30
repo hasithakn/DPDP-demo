@@ -107,12 +107,6 @@ function LoginPage(): React.JSX.Element {
               </Stack>
             </Box>
 
-            <Typography variant="caption" color="text.secondary" textAlign="center">
-              Enter <strong>admin</strong> for the Admin / DPO view,
-              <br />
-              or any other username for the Customer view.
-            </Typography>
-
             <Divider sx={{ width: '100%' }} />
 
             <Typography variant="body2" color="text.secondary">

@@ -52,13 +52,19 @@ db.exec(`
   );
 
   CREATE TABLE IF NOT EXISTS data_processors (
-    id          TEXT PRIMARY KEY,
-    name        TEXT NOT NULL,
-    type        TEXT DEFAULT 'Data Processor',
-    callbackUrl TEXT DEFAULT '',
-    status      TEXT DEFAULT 'Active'
+    id              TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    type            TEXT DEFAULT 'Data Processor',
+    callbackUrl     TEXT DEFAULT '',
+    callbackSecret  TEXT DEFAULT '',
+    signedPayloads  INTEGER DEFAULT 0,
+    status          TEXT DEFAULT 'Active'
   );
 `)
+
+// ── Migrations (idempotent — SQLite ignores duplicate columns) ────────────────
+try { db.exec("ALTER TABLE data_processors ADD COLUMN callbackSecret TEXT DEFAULT ''") } catch (_) {}
+try { db.exec("ALTER TABLE data_processors ADD COLUMN signedPayloads INTEGER DEFAULT 0") } catch (_) {}
 
 // ── Seed defaults ─────────────────────────────────────────────────────────────
 
@@ -171,11 +177,12 @@ app.delete('/api/dpo/:id', (req, res) => {
 // ── Data Processors ───────────────────────────────────────────────────────────
 
 app.get('/api/processors', (_req, res) => {
-  res.json(db.prepare('SELECT * FROM data_processors ORDER BY name').all())
+  const rows = db.prepare('SELECT * FROM data_processors ORDER BY name').all()
+  res.json(rows.map(r => ({ ...r, signedPayloads: r.signedPayloads === 1 })))
 })
 
 app.post('/api/processors', (req, res) => {
-  const { name, type, callbackUrl } = req.body
+  const { name, type, callbackUrl, callbackSecret, signedPayloads } = req.body
   if (!name?.trim()) return res.status(400).json({ error: 'name is required' })
 
   const proc = {
@@ -183,27 +190,31 @@ app.post('/api/processors', (req, res) => {
     name: name.trim(),
     type: type ?? 'Data Processor',
     callbackUrl: callbackUrl ?? '',
+    callbackSecret: callbackSecret ?? '',
+    signedPayloads: signedPayloads ? 1 : 0,
     status: 'Active',
   }
   db.prepare(`
-    INSERT INTO data_processors (id, name, type, callbackUrl, status)
-    VALUES (@id, @name, @type, @callbackUrl, @status)
+    INSERT INTO data_processors (id, name, type, callbackUrl, callbackSecret, signedPayloads, status)
+    VALUES (@id, @name, @type, @callbackUrl, @callbackSecret, @signedPayloads, @status)
   `).run(proc)
 
-  res.status(201).json(proc)
+  res.status(201).json({ ...proc, signedPayloads: Boolean(proc.signedPayloads) })
 })
 
 app.put('/api/processors/:id', (req, res) => {
   const existing = db.prepare('SELECT * FROM data_processors WHERE id = ?').get(req.params.id)
   if (!existing) return res.status(404).json({ error: 'Not found' })
 
-  const updated = { ...existing, ...req.body, id: req.params.id }
+  const merged = { ...existing, ...req.body, id: req.params.id }
+  const updated = { ...merged, signedPayloads: merged.signedPayloads ? 1 : 0 }
   db.prepare(`
-    UPDATE data_processors SET name=@name, type=@type, callbackUrl=@callbackUrl, status=@status
+    UPDATE data_processors
+    SET name=@name, type=@type, callbackUrl=@callbackUrl, callbackSecret=@callbackSecret, signedPayloads=@signedPayloads, status=@status
     WHERE id=@id
   `).run(updated)
 
-  res.json(updated)
+  res.json({ ...updated, signedPayloads: Boolean(updated.signedPayloads) })
 })
 
 app.delete('/api/processors/:id', (req, res) => {

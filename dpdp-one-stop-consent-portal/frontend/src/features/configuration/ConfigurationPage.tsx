@@ -28,11 +28,14 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
+  FormControlLabel,
   IconButton,
   Stack,
+  Switch,
   Tab,
   Tabs,
   TextField,
+  Tooltip,
   Typography,
 } from '@wso2/oxygen-ui'
 import { Pencil, Trash } from '@wso2/oxygen-ui-icons-react'
@@ -82,7 +85,23 @@ interface DataProcessor {
   name: string
   type: string
   callbackUrl: string
+  callbackSecret: string
+  signedPayloads: boolean
   status: string
+}
+
+interface ProcessorFormData {
+  name: string
+  callbackUrl: string
+  callbackSecret: string
+  signedPayloads: boolean
+}
+
+const EMPTY_PROC_FORM: ProcessorFormData = {
+  name: '',
+  callbackUrl: '',
+  callbackSecret: '',
+  signedPayloads: false,
 }
 
 // ---------------------------------------------------------------------------
@@ -700,26 +719,25 @@ function ProcessorsTab(): React.JSX.Element {
   const queryClient = useQueryClient()
   const [addOpen, setAddOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<DataProcessor | null>(null)
-  const [addForm, setAddForm] = useState({ name: '', callbackUrl: '' })
-  const [editForm, setEditForm] = useState({ name: '', callbackUrl: '' })
-
+  const [addForm, setAddForm] = useState<ProcessorFormData>(EMPTY_PROC_FORM)
+  const [editForm, setEditForm] = useState<ProcessorFormData>(EMPTY_PROC_FORM)
   const processorsQuery = useQuery<DataProcessor[]>({
     queryKey: ['processors'],
     queryFn: () => portalRequest<DataProcessor[]>('/api/processors'),
   })
 
   const addMutation = useMutation({
-    mutationFn: (data: { name: string; callbackUrl: string }) =>
+    mutationFn: (data: ProcessorFormData) =>
       portalRequest<DataProcessor>('/api/processors', { method: 'POST', body: JSON.stringify(data) }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['processors'] })
-      setAddForm({ name: '', callbackUrl: '' })
+      setAddForm(EMPTY_PROC_FORM)
       setAddOpen(false)
     },
   })
 
   const editMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { name: string; callbackUrl: string } }) =>
+    mutationFn: ({ id, data }: { id: string; data: ProcessorFormData }) =>
       portalRequest<DataProcessor>(`/api/processors/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['processors'] })
@@ -747,8 +765,12 @@ function ProcessorsTab(): React.JSX.Element {
         }
       />
 
-      <Alert severity="info" icon={false}>
-        {t('configuration.dpo.callbackNote')}
+      <Alert severity="info">
+        <Typography variant="body2" fontWeight={600} gutterBottom>How it works</Typography>
+        <Typography variant="body2">{t('configuration.dpo.callbackNote')}</Typography>
+        <Typography variant="body2" sx={{ mt: 0.5 }}>
+          Each request can include a shared secret for authenticity verification, and optionally a digital signature using the server&apos;s private key.
+        </Typography>
       </Alert>
 
       <Card variant="outlined">
@@ -756,6 +778,7 @@ function ProcessorsTab(): React.JSX.Element {
           headers={[
             t('configuration.dpo.columns.name'),
             t('configuration.dpo.columns.callbackUrl'),
+            t('configuration.dpo.columns.security'),
             t('configuration.dpo.columns.status'),
             'Actions',
           ]}
@@ -770,7 +793,7 @@ function ProcessorsTab(): React.JSX.Element {
               key={proc.id}
               sx={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 2fr 100px 100px',
+                gridTemplateColumns: '1fr 2fr auto 90px 80px',
                 gap: 2,
                 py: 1.5,
                 px: 2,
@@ -784,6 +807,15 @@ function ProcessorsTab(): React.JSX.Element {
               <Typography variant="body2" sx={{ wordBreak: 'break-all', fontSize: '0.75rem' }}>
                 {proc.callbackUrl || '—'}
               </Typography>
+              <Box>
+                {proc.signedPayloads ? (
+                  <Tooltip title="Signed payloads enabled (server private key)">
+                    <Chip label="Signed" color="success" size="small" variant="outlined" />
+                  </Tooltip>
+                ) : (
+                  <Typography variant="caption" color="text.disabled">—</Typography>
+                )}
+              </Box>
               <Chip label={proc.status} color="success" size="small" variant="outlined" />
               <Stack direction="row" spacing={0.5}>
                 <IconButton
@@ -791,7 +823,12 @@ function ProcessorsTab(): React.JSX.Element {
                   aria-label="Edit processor"
                   onClick={() => {
                     setEditTarget(proc)
-                    setEditForm({ name: proc.name, callbackUrl: proc.callbackUrl })
+                    setEditForm({
+                      name: proc.name,
+                      callbackUrl: proc.callbackUrl,
+                      callbackSecret: proc.callbackSecret,
+                      signedPayloads: proc.signedPayloads,
+                    })
                   }}
                 >
                   <Pencil size={16} />
@@ -829,8 +866,37 @@ function ProcessorsTab(): React.JSX.Element {
               value={addForm.callbackUrl}
               onChange={(e) => setAddForm((f) => ({ ...f, callbackUrl: e.target.value }))}
               fullWidth
-              placeholder="https://example.com/callback"
+              placeholder="https://example.com/webhook"
             />
+            <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5, p: 2, bgcolor: 'action.hover' }}>
+              <Stack spacing={2}>
+                <Stack spacing={0.5}>
+                  <Typography variant="subtitle2" fontWeight={700}>Payload Security</Typography>
+                  <Typography variant="caption" color="text.secondary">Configure how webhook payloads are secured before delivery.</Typography>
+                </Stack>
+                <TextField
+                  label={t('configuration.dpo.dialog.callbackSecret')}
+                  value={addForm.callbackSecret}
+                  onChange={(e) => setAddForm((f) => ({ ...f, callbackSecret: e.target.value }))}
+                  fullWidth
+                  type="password"
+                  size="small"
+                  helperText={t('configuration.dpo.dialog.callbackSecretHelp')}
+                />
+                <Box sx={{ border: '1px solid', borderColor: addForm.signedPayloads ? 'primary.main' : 'divider', borderRadius: 1, p: 1.5, bgcolor: 'background.paper', transition: 'border-color 0.2s' }}>
+                  <FormControlLabel
+                    control={<Switch checked={addForm.signedPayloads} onChange={(e) => setAddForm((f) => ({ ...f, signedPayloads: e.target.checked }))} size="small" />}
+                    label={
+                      <Stack spacing={0.25}>
+                        <Typography variant="body2" fontWeight={600}>{t('configuration.dpo.dialog.signedPayloads')}</Typography>
+                        <Typography variant="caption" color="text.secondary">{t('configuration.dpo.dialog.signedPayloadsHelp')}</Typography>
+                      </Stack>
+                    }
+                    sx={{ alignItems: 'flex-start', m: 0 }}
+                  />
+                </Box>
+              </Stack>
+            </Box>
           </Stack>
         </DialogContent>
         <Divider />
@@ -866,8 +932,37 @@ function ProcessorsTab(): React.JSX.Element {
               value={editForm.callbackUrl}
               onChange={(e) => setEditForm((f) => ({ ...f, callbackUrl: e.target.value }))}
               fullWidth
-              placeholder="https://example.com/callback"
+              placeholder="https://example.com/webhook"
             />
+            <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5, p: 2, bgcolor: 'action.hover' }}>
+              <Stack spacing={2}>
+                <Stack spacing={0.5}>
+                  <Typography variant="subtitle2" fontWeight={700}>Payload Security</Typography>
+                  <Typography variant="caption" color="text.secondary">Configure how webhook payloads are secured before delivery.</Typography>
+                </Stack>
+                <TextField
+                  label={t('configuration.dpo.dialog.callbackSecret')}
+                  value={editForm.callbackSecret}
+                  onChange={(e) => setEditForm((f) => ({ ...f, callbackSecret: e.target.value }))}
+                  fullWidth
+                  type="password"
+                  size="small"
+                  helperText={t('configuration.dpo.dialog.callbackSecretHelp')}
+                />
+                <Box sx={{ border: '1px solid', borderColor: editForm.signedPayloads ? 'primary.main' : 'divider', borderRadius: 1, p: 1.5, bgcolor: 'background.paper', transition: 'border-color 0.2s' }}>
+                  <FormControlLabel
+                    control={<Switch checked={editForm.signedPayloads} onChange={(e) => setEditForm((f) => ({ ...f, signedPayloads: e.target.checked }))} size="small" />}
+                    label={
+                      <Stack spacing={0.25}>
+                        <Typography variant="body2" fontWeight={600}>{t('configuration.dpo.dialog.signedPayloads')}</Typography>
+                        <Typography variant="caption" color="text.secondary">{t('configuration.dpo.dialog.signedPayloadsHelp')}</Typography>
+                      </Stack>
+                    }
+                    sx={{ alignItems: 'flex-start', m: 0 }}
+                  />
+                </Box>
+              </Stack>
+            </Box>
           </Stack>
         </DialogContent>
         <Divider />

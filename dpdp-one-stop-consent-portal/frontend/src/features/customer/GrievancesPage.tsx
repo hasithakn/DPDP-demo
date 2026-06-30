@@ -431,7 +431,7 @@ function GrievancesPage(): React.JSX.Element {
         <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
           <Stack spacing={1}>
             <HeaderBreadcrumbs />
-            <Typography variant="h4" fontWeight={700}>My Complaints</Typography>
+            <Typography variant="h4" fontWeight={700}>Complaints</Typography>
           </Stack>
           <Button variant="contained" onClick={() => setFileDialogOpen(true)}>
             File a Complaint

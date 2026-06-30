@@ -14,9 +14,6 @@ Element definitions
     displayName: 'Age',
     description: 'Age used to calculate your insurance premium',
 
-    name: 'marketing_via_email',
-    displayName: 'Agree to send marketing materials via email',
-    description: 'Consent to receive marketing materials and promotional offers via email',
 
 
 Purpose definitions
@@ -37,4 +34,6 @@ Purpose definitions
 
 Data Processor
     TargetFlow Marketing Solutions
-    https://localhost:3002/targetflow/webhooks/
+    https://targetflow.com/webhooks/
+
+Incorrect Data
