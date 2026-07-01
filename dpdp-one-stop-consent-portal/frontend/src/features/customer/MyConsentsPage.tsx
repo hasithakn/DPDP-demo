@@ -42,7 +42,10 @@ import {
   useConsentDetailQuery,
   useApproveConsentMutation,
 } from '../consent-registry/hooks/useConsentQueries'
-import { getConsentStatusChipColor, getConsentStatusLabelKey } from '../consent-registry/utils/statusChip'
+import {
+  getConsentStatusChipColor,
+  getConsentStatusLabelKey,
+} from '../consent-registry/utils/statusChip'
 import { formatEpochTimestamp, formatIsoDateTime } from '../../utils/dateTime'
 import type { ConsentRecord } from '../../types/consent'
 import { useAuth } from '../../context/AuthContext'
@@ -110,7 +113,7 @@ function MyConsentsPage(): React.JSX.Element {
 
         {showWelcome && (
           <Alert severity="success" onClose={() => setShowWelcome(false)}>
-            Account created successfully! Welcome to the DPDP One-Stop Portal.
+            {t('customer.consents.welcome')}
           </Alert>
         )}
 
@@ -127,8 +130,12 @@ function MyConsentsPage(): React.JSX.Element {
                 gap: 1.5,
               }}
             >
-              <Typography variant="subtitle1" fontWeight={800} sx={{ color: 'warning.contrastText', flex: 1 }}>
-                ⏳ Pending Your Approval
+              <Typography
+                variant="subtitle1"
+                fontWeight={800}
+                sx={{ color: 'warning.contrastText', flex: 1 }}
+              >
+                ⏳ {t('customer.consents.pendingApproval')}
               </Typography>
               <Chip
                 label={delegated.length}
@@ -142,9 +149,17 @@ function MyConsentsPage(): React.JSX.Element {
                 }}
               />
             </Box>
-            <Box sx={{ px: 2.5, py: 1, bgcolor: 'warning.50', borderBottom: 1, borderColor: 'warning.light' }}>
+            <Box
+              sx={{
+                px: 2.5,
+                py: 1,
+                bgcolor: 'warning.50',
+                borderBottom: 1,
+                borderColor: 'warning.light',
+              }}
+            >
               <Typography variant="caption" color="text.secondary">
-                A child or dependent has added you as their guardian. Review and approve or decline each consent below.
+                {t('customer.consents.pendingApprovalInfo')}
               </Typography>
             </Box>
             <Stack spacing={0}>
@@ -170,7 +185,7 @@ function MyConsentsPage(): React.JSX.Element {
                       {record.purposes.join(', ') || record.type}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      Consent ID: {record.id}
+                      {t('customer.consents.consentIdLabel')}: {record.id}
                     </Typography>
                   </Stack>
                   <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
@@ -180,7 +195,7 @@ function MyConsentsPage(): React.JSX.Element {
                       color="success"
                       onClick={() => setApprovalDialogId(record.id)}
                     >
-                      Approve
+                      {t('customer.consents.approve')}
                     </Button>
                     <Button
                       size="small"
@@ -188,7 +203,7 @@ function MyConsentsPage(): React.JSX.Element {
                       color="error"
                       onClick={() => revokeMutation.mutate(record.id)}
                     >
-                      Decline
+                      {t('customer.consents.decline')}
                     </Button>
                   </Stack>
                 </Box>
@@ -204,7 +219,10 @@ function MyConsentsPage(): React.JSX.Element {
             type="date"
             size="small"
             value={startDate}
-            onChange={(e) => { setStartDate(e.target.value); setPage(0) }}
+            onChange={(e) => {
+              setStartDate(e.target.value)
+              setPage(0)
+            }}
             slotProps={{ inputLabel: { shrink: true } }}
             sx={{ minWidth: 160 }}
           />
@@ -213,12 +231,23 @@ function MyConsentsPage(): React.JSX.Element {
             type="date"
             size="small"
             value={endDate}
-            onChange={(e) => { setEndDate(e.target.value); setPage(0) }}
+            onChange={(e) => {
+              setEndDate(e.target.value)
+              setPage(0)
+            }}
             slotProps={{ inputLabel: { shrink: true } }}
             sx={{ minWidth: 160 }}
           />
           {(startDate || endDate) && (
-            <Button size="small" variant="text" onClick={() => { setStartDate(''); setEndDate(''); setPage(0) }}>
+            <Button
+              size="small"
+              variant="text"
+              onClick={() => {
+                setStartDate('')
+                setEndDate('')
+                setPage(0)
+              }}
+            >
               {t('consentRegistry.filters.clear')}
             </Button>
           )}
@@ -283,12 +312,60 @@ function MyConsentsPage(): React.JSX.Element {
                   {consentListQuery.isLoading
                     ? Array.from({ length: 5 }, (_, i) => (
                         <ListingTable.Row key={`skeleton-${i}`} variant="table">
-                          <ListingTable.Cell><Box sx={{ height: 24, bgcolor: 'action.hover', borderRadius: 1 }} /></ListingTable.Cell>
-                          <ListingTable.Cell><Box sx={{ height: 20, width: '70%', bgcolor: 'action.hover', borderRadius: 1 }} /></ListingTable.Cell>
-                          <ListingTable.Cell><Box sx={{ height: 24, width: 72, bgcolor: 'action.hover', borderRadius: 1 }} /></ListingTable.Cell>
-                          <ListingTable.Cell><Box sx={{ height: 20, width: '86%', bgcolor: 'action.hover', borderRadius: 1 }} /></ListingTable.Cell>
-                          <ListingTable.Cell><Box sx={{ height: 20, width: '86%', bgcolor: 'action.hover', borderRadius: 1 }} /></ListingTable.Cell>
-                          <ListingTable.Cell align="center"><Box sx={{ height: 24, width: 48, bgcolor: 'action.hover', borderRadius: 1, mx: 'auto' }} /></ListingTable.Cell>
+                          <ListingTable.Cell>
+                            <Box sx={{ height: 24, bgcolor: 'action.hover', borderRadius: 1 }} />
+                          </ListingTable.Cell>
+                          <ListingTable.Cell>
+                            <Box
+                              sx={{
+                                height: 20,
+                                width: '70%',
+                                bgcolor: 'action.hover',
+                                borderRadius: 1,
+                              }}
+                            />
+                          </ListingTable.Cell>
+                          <ListingTable.Cell>
+                            <Box
+                              sx={{
+                                height: 24,
+                                width: 72,
+                                bgcolor: 'action.hover',
+                                borderRadius: 1,
+                              }}
+                            />
+                          </ListingTable.Cell>
+                          <ListingTable.Cell>
+                            <Box
+                              sx={{
+                                height: 20,
+                                width: '86%',
+                                bgcolor: 'action.hover',
+                                borderRadius: 1,
+                              }}
+                            />
+                          </ListingTable.Cell>
+                          <ListingTable.Cell>
+                            <Box
+                              sx={{
+                                height: 20,
+                                width: '86%',
+                                bgcolor: 'action.hover',
+                                borderRadius: 1,
+                              }}
+                            />
+                          </ListingTable.Cell>
+                          <ListingTable.Cell align="center">
+                            <Box
+                              sx={{
+                                height: 24,
+                                width: 48,
+                                bgcolor: 'action.hover',
+                                borderRadius: 1,
+                                mx: 'auto',
+                              }}
+                            />
+                          </ListingTable.Cell>
                         </ListingTable.Row>
                       ))
                     : pagedRows.map((row: ConsentRecord) => (
@@ -300,7 +377,14 @@ function MyConsentsPage(): React.JSX.Element {
                           sx={{ cursor: 'pointer' }}
                         >
                           <ListingTable.Cell sx={{ fontWeight: 500 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.75,
+                                flexWrap: 'wrap',
+                              }}
+                            >
                               {row.purposes.slice(0, 2).map((p) => (
                                 <Chip key={p} size="small" label={p} variant="outlined" />
                               ))}
@@ -319,7 +403,9 @@ function MyConsentsPage(): React.JSX.Element {
                             <Chip
                               size="small"
                               color={getConsentStatusChipColor(row.status)}
-                              label={t(`consentRegistry.status.${getConsentStatusLabelKey(row.status)}`)}
+                              label={t(
+                                `consentRegistry.status.${getConsentStatusLabelKey(row.status)}`,
+                              )}
                               variant="filled"
                             />
                           </ListingTable.Cell>
@@ -339,7 +425,10 @@ function MyConsentsPage(): React.JSX.Element {
                                 <IconButton
                                   size="small"
                                   aria-label={t('consentRegistry.actions.view')}
-                                  onClick={(e) => { e.stopPropagation(); handleRowClick(row.id) }}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    handleRowClick(row.id)
+                                  }}
                                 >
                                   <Eye size={16} />
                                 </IconButton>
@@ -352,7 +441,10 @@ function MyConsentsPage(): React.JSX.Element {
                                       color="warning"
                                       aria-label={t('consentRegistry.actions.approve')}
                                       disabled={approveMutation.isPending}
-                                      onClick={(e) => { e.stopPropagation(); setApprovalDialogId(row.id) }}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        setApprovalDialogId(row.id)
+                                      }}
                                     >
                                       <CircleCheckBig size={16} />
                                     </IconButton>
@@ -366,7 +458,10 @@ function MyConsentsPage(): React.JSX.Element {
                                       color="error"
                                       aria-label={t('consentRegistry.actions.revoke')}
                                       disabled={!row.canRevoke || revokeMutation.isPending}
-                                      onClick={(e) => { e.stopPropagation(); setRevokeDialogId(row.id) }}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        setRevokeDialogId(row.id)
+                                      }}
                                     >
                                       <ShieldX size={16} />
                                     </IconButton>
@@ -421,7 +516,11 @@ function MyConsentsPage(): React.JSX.Element {
           onConfirm={(selectedOptionalElements) => {
             if (!approvalConsentQuery.data) return
             approveMutation.mutate(
-              { consentID: approvalDialogId, selectedOptionalElements, consentDetail: approvalConsentQuery.data },
+              {
+                consentID: approvalDialogId,
+                selectedOptionalElements,
+                consentDetail: approvalConsentQuery.data,
+              },
               { onSuccess: () => setApprovalDialogId(null) },
             )
           }}

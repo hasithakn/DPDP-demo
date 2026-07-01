@@ -51,7 +51,12 @@ function isDelegationConsent(authorizations: ConsentAuthorizationResource[] | un
   return authorizations.some((a) => a.type === 'delegate' || a.type === 'delegate_subject')
 }
 
-function DelegationCard({ authorizations }: { authorizations: ConsentAuthorizationResource[] }): React.JSX.Element {
+function DelegationCard({
+  authorizations,
+}: {
+  authorizations: ConsentAuthorizationResource[]
+}): React.JSX.Element {
+  const { t } = useTranslation('common')
   const delegate = authorizations.find((a) => a.type === 'delegate')
   const subject = authorizations.find((a) => a.type === 'delegate_subject')
   const subjectResources = subject?.resources as Record<string, string> | undefined
@@ -61,7 +66,7 @@ function DelegationCard({ authorizations }: { authorizations: ConsentAuthorizati
       <CardHeader
         title={
           <Typography variant="subtitle1" fontWeight={700}>
-            Delegation Details
+            {t('customer.consentDetail.delegation.title')}
           </Typography>
         }
         sx={{ pb: 0 }}
@@ -77,26 +82,57 @@ function DelegationCard({ authorizations }: { authorizations: ConsentAuthorizati
         >
           {delegate && (
             <Box>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                Guardian / Delegate
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight={700}
+                sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
+              >
+                {t('customer.consentDetail.delegation.guardian')}
               </Typography>
-              <Typography variant="body2" fontWeight={500}>{delegate.userId}</Typography>
-              <Chip label={delegate.status} color={getConsentStatusChipColor(delegate.status)} size="small" variant="outlined" sx={{ mt: 0.5 }} />
+              <Typography variant="body2" fontWeight={500}>
+                {delegate.userId}
+              </Typography>
+              <Chip
+                label={delegate.status}
+                color={getConsentStatusChipColor(delegate.status)}
+                size="small"
+                variant="outlined"
+                sx={{ mt: 0.5 }}
+              />
             </Box>
           )}
           {subject && (
             <Box>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                Subject (Child)
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight={700}
+                sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
+              >
+                {t('customer.consentDetail.delegation.subjectChild')}
               </Typography>
-              <Typography variant="body2" fontWeight={500}>{subject.userId}</Typography>
-              <Chip label={subject.status} color={getConsentStatusChipColor(subject.status)} size="small" variant="outlined" sx={{ mt: 0.5 }} />
+              <Typography variant="body2" fontWeight={500}>
+                {subject.userId}
+              </Typography>
+              <Chip
+                label={subject.status}
+                color={getConsentStatusChipColor(subject.status)}
+                size="small"
+                variant="outlined"
+                sx={{ mt: 0.5 }}
+              />
             </Box>
           )}
           {subjectResources?.delegationType && (
             <Box>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                Delegation Type
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight={700}
+                sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
+              >
+                {t('customer.consentDetail.delegation.type')}
               </Typography>
               <Typography variant="body2" fontWeight={500} sx={{ textTransform: 'capitalize' }}>
                 {subjectResources.delegationType.replace(/_/g, ' ')}
@@ -105,24 +141,23 @@ function DelegationCard({ authorizations }: { authorizations: ConsentAuthorizati
           )}
           {subjectResources?.revocationPolicy && (
             <Box>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                Revocation Policy
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight={700}
+                sx={{ display: 'block', mb: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }}
+              >
+                {t('customer.consentDetail.delegation.revocationPolicy')}
               </Typography>
-              <Typography variant="body2" fontWeight={500}>{subjectResources.revocationPolicy}</Typography>
+              <Typography variant="body2" fontWeight={500}>
+                {subjectResources.revocationPolicy}
+              </Typography>
             </Box>
           )}
         </Box>
       </CardContent>
     </Card>
   )
-}
-
-const AUDIT_EVENT_LABELS: Record<string, string> = {
-  CREATED: 'Consent Created',
-  ACTIVE: 'Consent Activated',
-  REVOKED: 'Consent Revoked',
-  EXPIRED: 'Consent Expired',
-  REJECTED: 'Consent Rejected',
 }
 
 function MyConsentDetailPage(): React.JSX.Element {
@@ -146,7 +181,10 @@ function MyConsentDetailPage(): React.JSX.Element {
 
   if (consentDetailQuery.isLoading) {
     return (
-      <Box component="main" sx={{ p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box
+        component="main"
+        sx={{ p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}
+      >
         <Stack spacing={1}>
           <HeaderBreadcrumbs />
           <Skeleton variant="text" width={260} height={48} />
@@ -161,7 +199,10 @@ function MyConsentDetailPage(): React.JSX.Element {
 
   if (consentDetailQuery.isError || !detail) {
     return (
-      <Box component="main" sx={{ p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        component="main"
+        sx={{ p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 2 }}
+      >
         <Typography color="error.main">{t('consentRegistry.messages.loadFailed')}</Typography>
         <Button variant="outlined" onClick={() => navigate('/customer/consents')}>
           {t('customer.consentDetail.back')}
@@ -202,7 +243,10 @@ function MyConsentDetailPage(): React.JSX.Element {
   })()
 
   return (
-    <Box component="main" sx={{ p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box
+      component="main"
+      sx={{ p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}
+    >
       <Box sx={{ position: 'relative' }}>
         <Stack spacing={1}>
           <HeaderBreadcrumbs />
@@ -231,7 +275,7 @@ function MyConsentDetailPage(): React.JSX.Element {
               disabled={approveMutation.isPending}
               onClick={() => setApproveDialogOpen(true)}
             >
-              Approve Consent
+              {t('customer.consentDetail.approveConsent')}
             </Button>
           )}
           {isActive && (
@@ -269,7 +313,7 @@ function MyConsentDetailPage(): React.JSX.Element {
           }
           action={
             <Button size="small" variant="outlined" onClick={() => setHistoryModalOpen(true)}>
-              🔒 View Full History
+              🔒 {t('customer.consentDetail.viewFullHistory')}
             </Button>
           }
           sx={{ pb: 0 }}
@@ -280,7 +324,12 @@ function MyConsentDetailPage(): React.JSX.Element {
             {auditEvents.map((event, idx) => (
               <Box
                 key={`audit-${event.status}-${String(idx)}`}
-                sx={{ display: 'flex', gap: 2, position: 'relative', pb: idx < auditEvents.length - 1 ? 3 : 0 }}
+                sx={{
+                  display: 'flex',
+                  gap: 2,
+                  position: 'relative',
+                  pb: idx < auditEvents.length - 1 ? 3 : 0,
+                }}
               >
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <Box
@@ -300,7 +349,7 @@ function MyConsentDetailPage(): React.JSX.Element {
                 <Stack spacing={0.25} sx={{ flex: 1 }}>
                   <Stack direction="row" spacing={1} alignItems="center">
                     <Typography variant="body2" fontWeight={600}>
-                      {AUDIT_EVENT_LABELS[event.status] ?? event.status}
+                      {t(`auditHistory.events.${event.status}`, { defaultValue: event.status })}
                     </Typography>
                     <Chip
                       label={event.status}
