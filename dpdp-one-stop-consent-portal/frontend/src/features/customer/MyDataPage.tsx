@@ -68,6 +68,7 @@ function FieldRow({
   onSave: (key: string, value: string) => void
   onDelete: (key: string) => void
 }): React.JSX.Element {
+  const { t } = useTranslation('common')
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(field.value)
 
@@ -113,10 +114,10 @@ function FieldRow({
             />
             <Stack direction="row" spacing={1}>
               <Button size="small" variant="contained" onClick={handleSave}>
-                Save
+                {t('customer.myData.save')}
               </Button>
               <Button size="small" variant="outlined" onClick={handleCancel}>
-                Cancel
+                {t('customer.myData.cancel')}
               </Button>
             </Stack>
           </Stack>
@@ -128,10 +129,19 @@ function FieldRow({
       </Box>
       {!editing && (
         <Stack direction="row" spacing={0.5}>
-          <IconButton size="small" aria-label="Edit" onClick={() => setEditing(true)}>
+          <IconButton
+            size="small"
+            aria-label={t('customer.myData.editAria')}
+            onClick={() => setEditing(true)}
+          >
             <Pencil size={16} />
           </IconButton>
-          <IconButton size="small" aria-label="Delete" color="error" onClick={() => onDelete(field.key)}>
+          <IconButton
+            size="small"
+            aria-label={t('customer.myData.deleteAria')}
+            color="error"
+            onClick={() => onDelete(field.key)}
+          >
             <Trash size={16} />
           </IconButton>
         </Stack>
@@ -177,20 +187,27 @@ function MyDataPage(): React.JSX.Element {
 
   const fields = piiQuery.data ?? []
 
-  const handleSave = useCallback((key: string, value: string): void => {
-    const existing = fields.find((f) => f.key === key)
-    if (!existing) return
-    upsertMutation.mutate([{ key, label: existing.label, value }])
-  }, [fields, upsertMutation])
+  const handleSave = useCallback(
+    (key: string, value: string): void => {
+      const existing = fields.find((f) => f.key === key)
+      if (!existing) return
+      upsertMutation.mutate([{ key, label: existing.label, value }])
+    },
+    [fields, upsertMutation],
+  )
 
-  const handleDelete = useCallback((key: string): void => {
-    deleteMutation.mutate(key)
-  }, [deleteMutation])
+  const handleDelete = useCallback(
+    (key: string): void => {
+      deleteMutation.mutate(key)
+    },
+    [deleteMutation],
+  )
 
   const handleAdd = (): void => {
     const preset = PREDEFINED_FIELDS.find((f) => f.key === addKey)
     const label = addKey === 'other' ? addCustomLabel.trim() : (preset?.label ?? addKey)
-    const key = addKey === 'other' ? addCustomLabel.trim().toLowerCase().replace(/\s+/g, '_') : addKey
+    const key =
+      addKey === 'other' ? addCustomLabel.trim().toLowerCase().replace(/\s+/g, '_') : addKey
     if (!key || !addValue.trim()) return
     upsertMutation.mutate([{ key, label, value: addValue.trim() }])
     setAddOpen(false)
@@ -213,25 +230,36 @@ function MyDataPage(): React.JSX.Element {
         </Stack>
 
         <Card sx={{ boxShadow: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 3, pt: 2.5, pb: 0 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              px: 3,
+              pt: 2.5,
+              pb: 0,
+            }}
+          >
             <Typography variant="subtitle1" fontWeight={700}>
-              Personal Information
+              {t('customer.myData.sectionTitle')}
             </Typography>
             <Button variant="outlined" size="small" onClick={() => setAddOpen(true)}>
-              Add Field
+              {t('customer.myData.addField')}
             </Button>
           </Box>
           <Divider sx={{ mt: 2 }} />
           <CardContent sx={{ pt: 0, px: 3 }}>
             {piiQuery.isLoading ? (
-              <Typography color="text.secondary" sx={{ py: 2 }}>Loading…</Typography>
+              <Typography color="text.secondary" sx={{ py: 2 }}>
+                {t('customer.myData.loading')}
+              </Typography>
             ) : fields.length === 0 ? (
               <Box sx={{ py: 4, textAlign: 'center' }}>
                 <Typography color="text.secondary" gutterBottom>
-                  No personal data stored yet.
+                  {t('customer.myData.emptyTitle')}
                 </Typography>
                 <Button variant="contained" size="small" onClick={() => setAddOpen(true)}>
-                  Add your first field
+                  {t('customer.myData.addFirst')}
                 </Button>
               </Box>
             ) : (
@@ -249,13 +277,13 @@ function MyDataPage(): React.JSX.Element {
       </Stack>
 
       <Dialog open={addOpen} onClose={() => setAddOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Add Personal Information</DialogTitle>
+        <DialogTitle>{t('customer.myData.addDialogTitle')}</DialogTitle>
         <Divider />
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField
               select
-              label="Field Type"
+              label={t('customer.myData.fieldType')}
               value={addKey}
               onChange={(e) => setAddKey(e.target.value)}
               fullWidth
@@ -263,22 +291,22 @@ function MyDataPage(): React.JSX.Element {
             >
               {availablePresets.map((p) => (
                 <MenuItem key={p.key} value={p.key}>
-                  {p.label}
+                  {t(`customer.myData.presets.${p.key}`, { defaultValue: p.label })}
                 </MenuItem>
               ))}
             </TextField>
             {addKey === 'other' && (
               <TextField
-                label="Custom Label"
+                label={t('customer.myData.customLabel')}
                 value={addCustomLabel}
                 onChange={(e) => setAddCustomLabel(e.target.value)}
                 fullWidth
                 size="small"
-                placeholder="e.g. Passport Number"
+                placeholder={t('customer.myData.customLabelPlaceholder')}
               />
             )}
             <TextField
-              label="Value"
+              label={t('customer.myData.value')}
               value={addValue}
               onChange={(e) => setAddValue(e.target.value)}
               fullWidth
@@ -290,14 +318,18 @@ function MyDataPage(): React.JSX.Element {
         <Divider />
         <DialogActions sx={{ p: 2, gap: 1 }}>
           <Button variant="outlined" onClick={() => setAddOpen(false)}>
-            Cancel
+            {t('customer.myData.cancel')}
           </Button>
           <Button
             variant="contained"
-            disabled={!addValue.trim() || (addKey === 'other' && !addCustomLabel.trim()) || upsertMutation.isPending}
+            disabled={
+              !addValue.trim() ||
+              (addKey === 'other' && !addCustomLabel.trim()) ||
+              upsertMutation.isPending
+            }
             onClick={handleAdd}
           >
-            {upsertMutation.isPending ? '…' : 'Add'}
+            {upsertMutation.isPending ? t('customer.myData.adding') : t('customer.myData.add')}
           </Button>
         </DialogActions>
       </Dialog>

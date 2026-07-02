@@ -35,6 +35,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import AppSidebar from '../sidebar/AppSidebar'
+import LanguageSwitcher from './LanguageSwitcher'
 
 function MainLayout(): React.JSX.Element {
   const { t } = useTranslation('common')
@@ -90,6 +91,7 @@ function MainLayout(): React.JSX.Element {
           </Header.Brand>
           <Header.Spacer />
           <Header.Actions>
+            <LanguageSwitcher />
             <ColorSchemeToggle />
             {session ? (
               <>
@@ -117,7 +119,9 @@ function MainLayout(): React.JSX.Element {
                       {session.username}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {session.role === 'admin' ? 'Administrator' : 'Data Principal'}
+                      {session.role === 'admin'
+                        ? t('layout.roleAdmin')
+                        : t('layout.roleDataPrincipal')}
                     </Typography>
                   </Box>
 

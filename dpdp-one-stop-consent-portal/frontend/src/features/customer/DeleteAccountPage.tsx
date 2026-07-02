@@ -29,6 +29,7 @@ import {
 } from '@wso2/oxygen-ui'
 import { CheckCircle, CircleX } from '@wso2/oxygen-ui-icons-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import HeaderBreadcrumbs from '../../components/layout/main-layout/HeaderBreadcrumbs'
 import { portalRequest } from '../../utils/portalApiClient'
@@ -36,19 +37,9 @@ import { useAuth } from '../../context/AuthContext'
 
 type PageStep = 'impact' | 'progress' | 'done' | 'error'
 
-const IMPACT_ITEMS = [
-  'All personal information (PII) stored in this portal will be permanently deleted.',
-  'Your consent records will be anonymised — your identity replaced with a random ID.',
-  'Grievance records will be de-linked from your account.',
-  'Your login access will be immediately revoked.',
-]
+const IMPACT_KEYS = ['pii', 'consents', 'grievances', 'login']
 
-const PROGRESS_LABELS = [
-  'Deleting personal information…',
-  'Anonymising grievance records…',
-  'Anonymising consent authorizations…',
-  'Removing account…',
-]
+const PROGRESS_KEYS = ['pii', 'grievances', 'consents', 'account']
 
 function ImpactItem({ text }: { text: string }): React.JSX.Element {
   return (
@@ -101,6 +92,7 @@ function ProgressStep({
 }
 
 function DeleteAccountPage(): React.JSX.Element {
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
   const { session, logout } = useAuth()
   const [step, setStep] = useState<PageStep>('impact')
@@ -116,7 +108,7 @@ function DeleteAccountPage(): React.JSX.Element {
     // Cosmetic progress: tick through labels while the single API call runs.
     // The API does all the real work; we just animate labels to reflect intent.
     const tickInterval = 900 // ms per label
-    const totalLabels = PROGRESS_LABELS.length
+    const totalLabels = PROGRESS_KEYS.length
     let ticked = 0
 
     const ticker = setInterval(() => {
@@ -140,7 +132,7 @@ function DeleteAccountPage(): React.JSX.Element {
       }, remaining)
     } catch (e) {
       clearInterval(ticker)
-      setErrorMsg(e instanceof Error ? e.message : 'Deletion failed. Please try again.')
+      setErrorMsg(e instanceof Error ? e.message : t('customer.deleteAccountPage.errorFallback'))
       setStep('error')
     }
   }
@@ -153,19 +145,22 @@ function DeleteAccountPage(): React.JSX.Element {
   if (step === 'done') {
     return (
       <Box component="main" sx={{ p: { xs: 2, md: 4 } }}>
-        <Stack spacing={3} alignItems="center" sx={{ textAlign: 'center', maxWidth: 480, mx: 'auto' }}>
+        <Stack
+          spacing={3}
+          alignItems="center"
+          sx={{ textAlign: 'center', maxWidth: 480, mx: 'auto' }}
+        >
           <Box sx={{ color: 'success.main' }}>
             <CheckCircle size={64} />
           </Box>
           <Typography variant="h4" fontWeight={700}>
-            Account deleted
+            {t('customer.deleteAccountPage.doneTitle')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Your personal data has been removed and your consent records have been anonymised in
-            accordance with the Digital Personal Data Protection Act, 2023.
+            {t('customer.deleteAccountPage.doneBody')}
           </Typography>
           <Button variant="contained" onClick={handleDone} size="large">
-            Close
+            {t('customer.deleteAccountPage.close')}
           </Button>
         </Stack>
       </Box>
@@ -178,7 +173,7 @@ function DeleteAccountPage(): React.JSX.Element {
         <Stack spacing={3} sx={{ maxWidth: 480 }}>
           <Alert severity="error">{errorMsg}</Alert>
           <Button variant="outlined" onClick={() => setStep('impact')}>
-            Go back
+            {t('customer.deleteAccountPage.goBack')}
           </Button>
         </Stack>
       </Box>
@@ -190,15 +185,15 @@ function DeleteAccountPage(): React.JSX.Element {
       <Box component="main" sx={{ p: { xs: 2, md: 4 } }}>
         <Stack spacing={3} sx={{ maxWidth: 480 }}>
           <Typography variant="h5" fontWeight={700}>
-            Deleting your account…
+            {t('customer.deleteAccountPage.progressTitle')}
           </Typography>
           <Card sx={{ boxShadow: 1 }}>
             <CardContent>
               <Stack spacing={2}>
-                {PROGRESS_LABELS.map((label, idx) => (
+                {PROGRESS_KEYS.map((k, idx) => (
                   <ProgressStep
-                    key={label}
-                    label={label}
+                    key={k}
+                    label={t(`customer.deleteAccountPage.progress.${k}`)}
                     done={doneIdxs.includes(idx)}
                     active={activeIdx === idx && !doneIdxs.includes(idx)}
                   />
@@ -217,26 +212,24 @@ function DeleteAccountPage(): React.JSX.Element {
         <Stack spacing={1}>
           <HeaderBreadcrumbs />
           <Typography variant="h4" fontWeight={700}>
-            Delete Account
+            {t('customer.deleteAccountPage.title')}
           </Typography>
         </Stack>
 
         <Alert severity="warning">
-          <Typography fontWeight={700}>
-            This action is irreversible. Please read carefully before proceeding.
-          </Typography>
+          <Typography fontWeight={700}>{t('customer.deleteAccountPage.warning')}</Typography>
         </Alert>
 
         <Card sx={{ boxShadow: 1 }}>
           <CardContent>
             <Stack spacing={2}>
               <Typography variant="subtitle1" fontWeight={700}>
-                What happens when you delete your account
+                {t('customer.deleteAccountPage.whatHappens')}
               </Typography>
               <Divider />
               <Stack spacing={1.5}>
-                {IMPACT_ITEMS.map((text) => (
-                  <ImpactItem key={text} text={text} />
+                {IMPACT_KEYS.map((k) => (
+                  <ImpactItem key={k} text={t(`customer.deleteAccountPage.impact.${k}`)} />
                 ))}
               </Stack>
             </Stack>
@@ -246,19 +239,23 @@ function DeleteAccountPage(): React.JSX.Element {
         <Card sx={{ boxShadow: 1, borderLeft: 3, borderColor: 'info.main' }}>
           <CardContent>
             <Typography variant="body2" color="text.secondary">
-              Anonymisation is performed in accordance with{' '}
-              <strong>Section 12 of the Digital Personal Data Protection Act, 2023</strong>. Your
-              data will no longer be traceable back to you while audit trails remain intact.
+              {t('customer.deleteAccountPage.legalNote')}
             </Typography>
           </CardContent>
         </Card>
 
         <Stack direction="row" spacing={2}>
           <Button variant="outlined" onClick={() => navigate(-1)}>
-            Cancel
+            {t('customer.deleteAccountPage.cancel')}
           </Button>
-          <Button variant="contained" color="error" onClick={() => { void handleConfirmDelete() }}>
-            Delete My Account
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => {
+              void handleConfirmDelete()
+            }}
+          >
+            {t('customer.deleteAccountPage.confirm')}
           </Button>
         </Stack>
       </Stack>

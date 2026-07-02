@@ -34,6 +34,7 @@ import {
 } from '@wso2/oxygen-ui'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import HeaderBreadcrumbs from '../../components/layout/main-layout/HeaderBreadcrumbs'
 import { formatIsoDateTime } from '../../utils/dateTime'
 import { portalRequest } from '../../utils/portalApiClient'
@@ -69,11 +70,18 @@ const SUBJECT_OPTIONS = [
   { value: 'other', label: 'Other' },
 ]
 
+function statusKey(s: string): string {
+  return s === 'In Progress' ? 'inProgress' : s.toLowerCase()
+}
+
 function getStatusChipColor(status: Grievance['status']): 'default' | 'info' | 'success' {
   switch (status) {
-    case 'Open': return 'default'
-    case 'In Progress': return 'info'
-    case 'Resolved': return 'success'
+    case 'Open':
+      return 'default'
+    case 'In Progress':
+      return 'info'
+    case 'Resolved':
+      return 'success'
   }
 }
 
@@ -92,6 +100,7 @@ function ComplaintCard({
   grievance: Grievance
   onView: (g: Grievance) => void
 }): React.JSX.Element {
+  const { t } = useTranslation('common')
   const daysLeft = getDaysRemaining(grievance.deadline)
 
   return (
@@ -106,25 +115,42 @@ function ComplaintCard({
           }}
         >
           <Stack spacing={0.5}>
-            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-              Ticket
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+            >
+              {t('customer.complaints.card.ticket')}
             </Typography>
-            <Typography variant="body2" fontWeight={600}>{grievance.id}</Typography>
+            <Typography variant="body2" fontWeight={600}>
+              {grievance.id}
+            </Typography>
             <Typography variant="caption" color="text.secondary">
               {formatIsoDateTime(grievance.submitted, { dateStyle: 'medium' })}
             </Typography>
           </Stack>
 
           <Stack spacing={0.5}>
-            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-              Subject
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+            >
+              {t('customer.complaints.card.subject')}
             </Typography>
             <Typography variant="body2">{grievance.subject}</Typography>
           </Stack>
 
           <Stack spacing={0.5}>
-            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-              Deadline
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+            >
+              {t('customer.complaints.card.deadline')}
             </Typography>
             <Typography variant="body2">
               {formatIsoDateTime(grievance.deadline, { dateStyle: 'medium' })}
@@ -135,15 +161,22 @@ function ComplaintCard({
                 color={daysLeft < 14 ? 'error.main' : 'text.secondary'}
                 fontWeight={daysLeft < 14 ? 700 : 400}
               >
-                {daysLeft} days remaining
+                {t('customer.complaints.card.daysRemaining', { count: daysLeft })}
               </Typography>
             )}
           </Stack>
 
           <Stack spacing={1} alignItems="flex-end">
-            <Chip label={grievance.status} color={getStatusChipColor(grievance.status)} size="small" variant="filled" />
+            <Chip
+              label={t(`customer.complaints.status.${statusKey(grievance.status)}`, {
+                defaultValue: grievance.status,
+              })}
+              color={getStatusChipColor(grievance.status)}
+              size="small"
+              variant="filled"
+            />
             <Button size="small" variant="outlined" onClick={() => onView(grievance)}>
-              View
+              {t('customer.complaints.card.view')}
             </Button>
           </Stack>
         </Box>
@@ -167,6 +200,7 @@ function ComplaintDetailDialog({
   onResolve: (id: string) => void
   resolving: boolean
 }): React.JSX.Element {
+  const { t } = useTranslation('common')
   if (!grievance) return <></>
   const daysLeft = getDaysRemaining(grievance.deadline)
 
@@ -174,42 +208,74 @@ function ComplaintDetailDialog({
     <Dialog open={Boolean(grievance)} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Typography variant="h6" fontWeight={700}>{grievance.id}</Typography>
-          <Chip label={grievance.status} color={getStatusChipColor(grievance.status)} size="small" variant="filled" />
+          <Typography variant="h6" fontWeight={700}>
+            {grievance.id}
+          </Typography>
+          <Chip
+            label={t(`customer.complaints.status.${statusKey(grievance.status)}`, {
+              defaultValue: grievance.status,
+            })}
+            color={getStatusChipColor(grievance.status)}
+            size="small"
+            variant="filled"
+          />
         </Stack>
       </DialogTitle>
       <Divider />
       <DialogContent>
         <Stack spacing={3} sx={{ pt: 1 }}>
           <Box>
-            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}>
-              Subject
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}
+            >
+              {t('customer.complaints.card.subject')}
             </Typography>
             <Typography variant="body2">{grievance.subject}</Typography>
           </Box>
           <Box>
-            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}>
-              Description
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}
+            >
+              {t('customer.complaints.detail.description')}
             </Typography>
             <Typography variant="body2">{grievance.description}</Typography>
           </Box>
           <Box>
-            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}>
-              Deadline
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}
+            >
+              {t('customer.complaints.card.deadline')}
             </Typography>
             <Typography variant="body2">
               {formatIsoDateTime(grievance.deadline, { dateStyle: 'long' })}
               {grievance.status !== 'Resolved' && (
-                <Box component="span" sx={{ ml: 1, color: daysLeft < 14 ? 'error.main' : 'text.secondary' }}>
-                  ({daysLeft} days remaining)
+                <Box
+                  component="span"
+                  sx={{ ml: 1, color: daysLeft < 14 ? 'error.main' : 'text.secondary' }}
+                >
+                  ({t('customer.complaints.card.daysRemaining', { count: daysLeft })})
                 </Box>
               )}
             </Typography>
           </Box>
           {grievance.notes ? (
             <Box>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}>
-                Notes from DPO
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight={700}
+                sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 0.5 }}
+              >
+                {t('customer.complaints.detail.notesFromDpo')}
               </Typography>
               <Typography variant="body2">{grievance.notes}</Typography>
             </Box>
@@ -218,10 +284,17 @@ function ComplaintDetailDialog({
       </DialogContent>
       <Divider />
       <DialogActions sx={{ p: 2, gap: 1 }}>
-        <Button variant="outlined" onClick={onClose}>Close</Button>
+        <Button variant="outlined" onClick={onClose}>
+          {t('customer.complaints.detail.close')}
+        </Button>
         {grievance.status !== 'Resolved' && (
-          <Button variant="contained" color="success" disabled={resolving} onClick={() => onResolve(grievance.id)}>
-            Mark as Resolved
+          <Button
+            variant="contained"
+            color="success"
+            disabled={resolving}
+            onClick={() => onResolve(grievance.id)}
+          >
+            {t('customer.complaints.detail.markResolved')}
           </Button>
         )}
       </DialogActions>
@@ -240,6 +313,7 @@ function FileComplaintDialog({
   open: boolean
   onClose: (submittedRef?: string) => void
 }): React.JSX.Element {
+  const { t } = useTranslation('common')
   const { session } = useAuth()
   const queryClient = useQueryClient()
   const [subject, setSubject] = useState('')
@@ -255,8 +329,8 @@ function FileComplaintDialog({
 
   const validate = (): boolean => {
     const e: typeof errors = {}
-    if (!subject) e.subject = 'Please select a subject.'
-    if (!description.trim()) e.description = 'Please enter a description.'
+    if (!subject) e.subject = t('customer.complaints.validation.selectSubject')
+    if (!description.trim()) e.description = t('customer.complaints.validation.enterDescription')
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -288,7 +362,7 @@ function FileComplaintDialog({
       setErrors({})
       onClose(result.id)
     } catch {
-      setErrors((p) => ({ ...p, description: 'Submission failed. Please try again.' }))
+      setErrors((p) => ({ ...p, description: t('customer.complaints.validation.submitFailed') }))
     } finally {
       setSubmitting(false)
     }
@@ -296,7 +370,7 @@ function FileComplaintDialog({
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-      <DialogTitle>File a Complaint</DialogTitle>
+      <DialogTitle>{t('customer.complaints.form.title')}</DialogTitle>
       <Divider />
       <DialogContent sx={{ pt: 3 }}>
         <Box
@@ -311,26 +385,34 @@ function FileComplaintDialog({
             <Stack spacing={3}>
               <TextField
                 select
-                label="Subject"
+                label={t('customer.complaints.form.subject')}
                 value={subject}
-                onChange={(e) => { setSubject(e.target.value); setErrors((p) => ({ ...p, subject: undefined })) }}
+                onChange={(e) => {
+                  setSubject(e.target.value)
+                  setErrors((p) => ({ ...p, subject: undefined }))
+                }}
                 fullWidth
                 error={Boolean(errors.subject)}
                 helperText={errors.subject}
                 required
               >
                 {SUBJECT_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {t(`customer.complaints.subjects.${opt.value}`, { defaultValue: opt.label })}
+                  </MenuItem>
                 ))}
               </TextField>
               <TextField
-                label="Description"
+                label={t('customer.complaints.form.description')}
                 value={description}
-                onChange={(e) => { setDescription(e.target.value); setErrors((p) => ({ ...p, description: undefined })) }}
+                onChange={(e) => {
+                  setDescription(e.target.value)
+                  setErrors((p) => ({ ...p, description: undefined }))
+                }}
                 multiline
                 rows={5}
                 fullWidth
-                placeholder="Describe your concern in detail…"
+                placeholder={t('customer.complaints.form.descriptionPlaceholder')}
                 error={Boolean(errors.description)}
                 helperText={errors.description}
                 required
@@ -340,19 +422,30 @@ function FileComplaintDialog({
 
           <Stack spacing={2}>
             <Box>
-              <Typography variant="subtitle2" fontWeight={700} gutterBottom>Data Protection Officer</Typography>
+              <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                {t('customer.complaints.dpo.title')}
+              </Typography>
               <Divider sx={{ mb: 1.5 }} />
               {dpoList.length === 0 ? (
-                <Typography variant="body2" color="text.disabled">No officers configured</Typography>
+                <Typography variant="body2" color="text.disabled">
+                  {t('customer.complaints.dpo.none')}
+                </Typography>
               ) : (
                 <Stack spacing={1.5}>
                   {dpoList.map((officer) => (
                     <Box key={officer.id}>
-                      {officer.name && <Typography variant="body2" fontWeight={600}>{officer.name}</Typography>}
-                      <Typography variant="body2" color="text.secondary">{officer.email}</Typography>
+                      {officer.name && (
+                        <Typography variant="body2" fontWeight={600}>
+                          {officer.name}
+                        </Typography>
+                      )}
+                      <Typography variant="body2" color="text.secondary">
+                        {officer.email}
+                      </Typography>
                       {officer.designation && (
                         <Typography variant="caption" color="text.secondary">
-                          {officer.designation}{officer.organization ? ` · ${officer.organization}` : ''}
+                          {officer.designation}
+                          {officer.organization ? ` · ${officer.organization}` : ''}
                         </Typography>
                       )}
                     </Box>
@@ -360,11 +453,21 @@ function FileComplaintDialog({
                 </Stack>
               )}
             </Box>
-            <Box sx={{ borderRadius: 1, border: '1px solid', borderColor: 'info.light', bgcolor: 'info.50', p: 2 }}>
+            <Box
+              sx={{
+                borderRadius: 1,
+                border: '1px solid',
+                borderColor: 'info.light',
+                bgcolor: 'info.50',
+                p: 2,
+              }}
+            >
               <Stack spacing={1}>
-                <Typography variant="subtitle2" fontWeight={700} color="info.dark">Your Right to Redressal</Typography>
+                <Typography variant="subtitle2" fontWeight={700} color="info.dark">
+                  {t('customer.complaints.rights.title')}
+                </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Under <strong>Section 13 of the DPDP Rules</strong>, complaints must be resolved within <strong>90 days</strong>. Unresolved matters can be escalated to the <strong>Data Protection Board of India</strong>.
+                  {t('customer.complaints.rights.body')}
                 </Typography>
               </Stack>
             </Box>
@@ -373,9 +476,13 @@ function FileComplaintDialog({
       </DialogContent>
       <Divider />
       <DialogActions sx={{ p: 2, gap: 1 }}>
-        <Button variant="outlined" onClick={handleClose}>Cancel</Button>
+        <Button variant="outlined" onClick={handleClose}>
+          {t('customer.complaints.form.cancel')}
+        </Button>
         <Button type="submit" form="file-complaint-form" variant="contained" disabled={submitting}>
-          {submitting ? 'Submitting…' : 'Submit Complaint'}
+          {submitting
+            ? t('customer.complaints.form.submitting')
+            : t('customer.complaints.form.submit')}
         </Button>
       </DialogActions>
     </Dialog>
@@ -387,6 +494,7 @@ function FileComplaintDialog({
 // ---------------------------------------------------------------------------
 
 function GrievancesPage(): React.JSX.Element {
+  const { t } = useTranslation('common')
   const { session } = useAuth()
   const queryClient = useQueryClient()
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('All')
@@ -416,19 +524,30 @@ function GrievancesPage(): React.JSX.Element {
   })
 
   const grievances = query.data ?? []
-  const filtered = filterStatus === 'All' ? grievances : grievances.filter((g) => g.status === filterStatus)
+  const filtered =
+    filterStatus === 'All' ? grievances : grievances.filter((g) => g.status === filterStatus)
 
   return (
     <Box component="main" sx={{ p: { xs: 2, md: 4 } }}>
       <Stack spacing={3}>
         {/* Header */}
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 2,
+            flexWrap: 'wrap',
+          }}
+        >
           <Stack spacing={1}>
             <HeaderBreadcrumbs />
-            <Typography variant="h4" fontWeight={700}>Complaints</Typography>
+            <Typography variant="h4" fontWeight={700}>
+              {t('customer.complaints.title')}
+            </Typography>
           </Stack>
           <Button variant="contained" onClick={() => setFileDialogOpen(true)}>
-            File a Complaint
+            {t('customer.complaints.fileComplaint')}
           </Button>
         </Box>
 
@@ -441,17 +560,22 @@ function GrievancesPage(): React.JSX.Element {
               size="small"
               onClick={() => setFilterStatus(status)}
             >
-              {status}
+              {t(
+                `customer.complaints.filters.${status === 'In Progress' ? 'inProgress' : status.toLowerCase()}`,
+                { defaultValue: status },
+              )}
             </Button>
           ))}
         </Stack>
 
         {/* List */}
         {query.isLoading ? (
-          <Typography color="text.secondary">Loading…</Typography>
+          <Typography color="text.secondary">{t('customer.complaints.loading')}</Typography>
         ) : filtered.length === 0 ? (
           <Typography color="text.secondary">
-            {grievances.length === 0 ? 'No complaints filed yet.' : 'No complaints match this filter.'}
+            {grievances.length === 0
+              ? t('customer.complaints.emptyNone')
+              : t('customer.complaints.emptyFilter')}
           </Typography>
         ) : (
           <Stack spacing={2}>
@@ -478,33 +602,43 @@ function GrievancesPage(): React.JSX.Element {
       />
 
       {/* Success dialog — shown after complaint is submitted */}
-      <Dialog open={Boolean(successRef)} onClose={() => setSuccessRef(null)} maxWidth="xs" fullWidth>
+      <Dialog
+        open={Boolean(successRef)}
+        onClose={() => setSuccessRef(null)}
+        maxWidth="xs"
+        fullWidth
+      >
         <DialogTitle sx={{ pb: 1 }}>
           <Typography variant="h6" fontWeight={700} color="success.main">
-            Complaint Submitted
+            {t('customer.complaints.success.title')}
           </Typography>
         </DialogTitle>
         <Divider />
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            <Typography variant="body2">
-              Your complaint has been submitted and will be reviewed within <strong>90 days</strong> as required by the DPDP Rules.
-            </Typography>
+            <Typography variant="body2">{t('customer.complaints.success.body')}</Typography>
             <Box sx={{ bgcolor: 'grey.50', borderRadius: 1, px: 2, py: 1.5 }}>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                Reference Number
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                fontWeight={700}
+                sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+              >
+                {t('customer.complaints.success.referenceNumber')}
               </Typography>
-              <Typography variant="body1" fontWeight={700}>{successRef}</Typography>
+              <Typography variant="body1" fontWeight={700}>
+                {successRef}
+              </Typography>
             </Box>
             <Typography variant="body2" color="text.secondary">
-              Save this reference number for future follow-up.
+              {t('customer.complaints.success.saveRef')}
             </Typography>
           </Stack>
         </DialogContent>
         <Divider />
         <DialogActions sx={{ p: 2 }}>
           <Button variant="contained" onClick={() => setSuccessRef(null)} fullWidth size="large">
-            Done
+            {t('customer.complaints.success.done')}
           </Button>
         </DialogActions>
       </Dialog>

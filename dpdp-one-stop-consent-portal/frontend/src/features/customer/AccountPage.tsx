@@ -16,15 +16,7 @@
  * under the License.
  */
 
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Divider,
-  Stack,
-  Typography,
-} from '@wso2/oxygen-ui'
+import { Box, Button, Card, CardContent, Divider, Stack, Typography } from '@wso2/oxygen-ui'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import HeaderBreadcrumbs from '../../components/layout/main-layout/HeaderBreadcrumbs'
@@ -48,8 +40,12 @@ function AccountPage(): React.JSX.Element {
         <Card sx={{ boxShadow: 1 }}>
           <CardContent>
             <Stack spacing={1}>
-              <Typography variant="subtitle2" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                Signed in as
+              <Typography
+                variant="subtitle2"
+                color="text.secondary"
+                sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+              >
+                {t('customer.account.signedInAs')}
               </Typography>
               <Typography variant="h6" fontWeight={600}>
                 {session?.username}
